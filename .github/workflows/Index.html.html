@@ -1,0 +1,2299 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mój Budżet i Inwestycje — Spokojne finanse w stylu kapibary</title>
+
+  <!-- Google Fonts: Quicksand (ciepłe nagłówki) + Plus Jakarta Sans (czytelny tekst i liczby) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Quicksand', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF6F0',
+            card: '#FFFDF9',
+            borderWarm: '#EADFD3',
+            espresso: '#3D2B22',
+            taupe: '#7A6457',
+            capy: {
+              DEFAULT: '#8C5E3C',
+              dark: '#6F472B',
+              soft: '#F4EAE0',
+            },
+            yuzu: {
+              DEFAULT: '#E8983E',
+              dark: '#C97B24',
+              soft: '#FDF1E2',
+            },
+            sage: {
+              DEFAULT: '#5B8A67',
+              dark: '#466E50',
+              soft: '#E8F2EA',
+            },
+            terracotta: {
+              DEFAULT: '#C9624B',
+              dark: '#A84B37',
+              soft: '#FAECE8',
+            },
+          },
+          boxShadow: {
+            warm: '0 8px 30px -8px rgba(111, 71, 43, 0.08), 0 2px 8px -2px rgba(111, 71, 43, 0.04)',
+            'warm-sm': '0 4px 14px -4px rgba(111, 71, 43, 0.07)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #FAF6F0;
+      background-image:
+        radial-gradient(at 10% 0%, rgba(253, 241, 226, 0.9) 0px, transparent 48%),
+        radial-gradient(at 92% 8%, rgba(232, 242, 234, 0.72) 0px, transparent 44%),
+        radial-gradient(at 50% 100%, rgba(244, 234, 224, 0.7) 0px, transparent 52%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' opacity='0.14'%3E%3C!-- Mini kapibara zen --%3E%3Cellipse cx='38' cy='46' rx='16' ry='12' fill='%238C5E3C'/%3E%3Cellipse cx='27' cy='36' rx='3.2' ry='4' fill='%236F472B'/%3E%3Cellipse cx='49' cy='36' rx='3.2' ry='4' fill='%236F472B'/%3E%3Ccircle cx='38' cy='30' r='5' fill='%23E8983E'/%3E%3Cpath d='M39 25c2-2 5-1.5 5.5.5-2 1-4 .8-5.5-.5z' fill='%235B8A67'/%3E%3Cpath d='M31 45c1.2 1.2 2.8 1.2 4 0M41 45c1.2 1.2 2.8 1.2 4 0' stroke='%233D2B22' stroke-width='1.5' stroke-linecap='round'/%3E%3C!-- Owoc yuzu --%3E%3Ccircle cx='138' cy='52' r='9' fill='%23E8983E'/%3E%3Cpath d='M139 43c3-3 7-2 7.5 1-3 1.5-5.5 1-7.5-1z' fill='%235B8A67'/%3E%3C!-- Łapki kapibary --%3E%3Ccircle cx='126' cy='132' r='4.5' fill='%238C5E3C'/%3E%3Ccircle cx='121' cy='125' r='2' fill='%238C5E3C'/%3E%3Ccircle cx='126' cy='123' r='2' fill='%238C5E3C'/%3E%3Ccircle cx='131' cy='125' r='2' fill='%238C5E3C'/%3E%3C!-- Gałązka bambusa i fale onsenu --%3E%3Cpath d='M32 132c8-5 16 5 24 0s16 5 24 0' stroke='%235B8A67' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M36 140c8-5 16 5 24 0s16 5 24 0' stroke='%238C5E3C' stroke-width='1.5' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+      background-attachment: fixed;
+      color: #3D2B22;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Quicksand', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Ukrycie strzałek w polach number dla czystszego wyglądu */
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type='number'] {
+      -moz-appearance: textfield;
+    }
+
+    .tab-panel {
+      animation: fadeSlide 0.25s ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Delikatna animacja pary nad onsenem kapibary */
+    @keyframes steamFloat {
+      0%, 100% { transform: translateY(0px); opacity: 0.45; }
+      50% { transform: translateY(-3px); opacity: 0.9; }
+    }
+    .steam-line {
+      animation: steamFloat 3.2s ease-in-out infinite;
+    }
+    .steam-line-delay {
+      animation: steamFloat 3.2s ease-in-out 1.2s infinite;
+    }
+
+    /* Delikatne kołysanie dekoracyjnych kapibar w tle */
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .capy-float {
+      animation: gentleBob 7s ease-in-out infinite;
+    }
+    .capy-float-slow {
+      animation: gentleBob 9.5s ease-in-out 1.5s infinite;
+    }
+
+    /* Subtelne podświetlenie karty po automatycznym podziale */
+    @keyframes softPulseGlow {
+      0% { box-shadow: 0 0 0 0 rgba(232, 152, 62, 0.35); }
+      70% { box-shadow: 0 0 0 14px rgba(232, 152, 62, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(232, 152, 62, 0); }
+    }
+    .pulse-highlight {
+      animation: softPulseGlow 1.1s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-yuzu-soft selection:text-espresso relative overflow-x-hidden">
+
+  <!-- DEKORACYJNA WARSTWA TŁA Z KAPIBARAMI, YUZU I BAMBUSEM (subtelna, nie przeszkadza w czytaniu) -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+    <!-- Lewy górny róg: gałązka bambusa + owoc yuzu -->
+    <svg class="absolute -left-6 top-24 w-44 h-44 opacity-[0.18] capy-float-slow hidden sm:block" viewBox="0 0 160 160" fill="none">
+      <path d="M22 145C28 100 38 62 56 18" stroke="#5B8A67" stroke-width="4" stroke-linecap="round"/>
+      <path d="M40 72C58 58 82 58 92 70C74 82 54 82 40 72Z" fill="#5B8A67"/>
+      <path d="M48 44C66 28 92 26 104 38C86 52 64 52 48 44Z" fill="#5B8A67"/>
+      <path d="M32 104C14 92 6 76 14 66C28 74 36 88 32 104Z" fill="#5B8A67"/>
+      <circle cx="96" cy="112" r="18" fill="#E8983E"/>
+      <circle cx="90" cy="106" r="4.5" fill="#FCE0B6"/>
+      <path d="M98 94C104 84 116 86 118 94C110 98 103 98 98 94Z" fill="#5B8A67"/>
+    </svg>
+
+    <!-- Prawy górny róg: śpiąca kapibara z pomarańczką yuzu na głowie -->
+    <svg class="absolute -right-6 top-28 w-52 h-52 opacity-[0.17] capy-float hidden md:block" viewBox="0 0 180 180" fill="none">
+      <ellipse cx="94" cy="126" rx="64" ry="20" fill="#D4E6DC"/>
+      <path d="M44 114C44 82 66 64 96 64C126 64 146 82 146 112C146 126 130 132 96 132C60 132 44 126 44 114Z" fill="#9E6E4A"/>
+      <ellipse cx="64" cy="70" rx="9" ry="12" transform="rotate(-24 64 70)" fill="#7A4E30"/>
+      <ellipse cx="124" cy="70" rx="9" ry="12" transform="rotate(24 124 70)" fill="#7A4E30"/>
+      <ellipse cx="96" cy="106" rx="22" ry="15" fill="#B5845E"/>
+      <path d="M74 94C78 98 84 98 88 94" stroke="#3D2B22" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M104 94C108 98 114 98 118 94" stroke="#3D2B22" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="96" cy="52" r="15" fill="#E8983E"/>
+      <path d="M98 37C104 28 115 30 117 37C110 41 103 40 98 37Z" fill="#5B8A67"/>
+      <path d="M138 56L146 56L139 65L148 65" stroke="#8C5E3C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M153 42L159 42L154 49L161 49" stroke="#8C5E3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+
+    <!-- Lewy dolny róg: rodzinka kapibar w ciepłym onsenie -->
+    <svg class="absolute -left-8 bottom-10 w-60 h-44 opacity-[0.16] capy-float hidden lg:block" viewBox="0 0 220 150" fill="none">
+      <ellipse cx="110" cy="120" rx="96" ry="22" fill="#D4E6DC"/>
+      <!-- Duża kapibara -->
+      <path d="M36 112C36 82 56 64 84 64C112 64 130 82 130 112C130 120 114 124 84 124C54 124 36 120 36 112Z" fill="#8C5E3C"/>
+      <ellipse cx="56" cy="70" rx="7" ry="9" transform="rotate(-20 56 70)" fill="#6F472B"/>
+      <ellipse cx="110" cy="70" rx="7" ry="9" transform="rotate(20 110 70)" fill="#6F472B"/>
+      <path d="M66 94C69 97 74 97 77 94" stroke="#3D2B22" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M91 94C94 97 99 97 102 94" stroke="#3D2B22" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- Mała kapibarka obok -->
+      <path d="M134 114C134 96 146 86 164 86C182 86 194 96 194 114C194 120 182 124 164 124C146 124 134 120 134 114Z" fill="#A6744F"/>
+      <circle cx="164" cy="77" r="9" fill="#E8983E"/>
+      <path d="M165 68C169 63 175 64 176 68C172 70 168 70 165 68Z" fill="#5B8A67"/>
+      <path d="M26 122C52 114 78 130 106 122C134 114 160 130 194 122" stroke="#5B8A67" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+
+    <!-- Prawy dolny róg: kapibara z kubkiem matchy / listki yuzu -->
+    <svg class="absolute -right-6 bottom-12 w-52 h-48 opacity-[0.16] capy-float-slow hidden lg:block" viewBox="0 0 180 160" fill="none">
+      <circle cx="62" cy="116" r="14" fill="#E8983E"/>
+      <path d="M64 102C69 94 78 96 80 102C74 105 68 105 64 102Z" fill="#5B8A67"/>
+      <path d="M92 126C92 98 110 82 134 82C158 82 174 98 174 126C174 136 160 142 134 142C108 142 92 136 92 126Z" fill="#9E6E4A"/>
+      <ellipse cx="109" cy="88" rx="6.5" ry="8.5" transform="rotate(-20 109 88)" fill="#7A4E30"/>
+      <ellipse cx="157" cy="88" rx="6.5" ry="8.5" transform="rotate(20 157 88)" fill="#7A4E30"/>
+      <path d="M118 108C121 111 125 111 128 108" stroke="#3D2B22" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M140 108C143 111 147 111 150 108" stroke="#3D2B22" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="134" cy="72" r="10" fill="#E8983E"/>
+      <path d="M136 62C140 56 147 58 148 62C143 65 139 65 136 62Z" fill="#5B8A67"/>
+    </svg>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- NAGŁÓWEK I NAWIGACJA                                      -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-30 bg-card/90 backdrop-blur-md border-b border-borderWarm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3.5 gap-3.5">
+
+        <!-- Logo z ilustracją SVG kapibary z yuzu + tytuł -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <!-- Własna ilustracja SVG: Kapibara w onsenie z pomarańczką yuzu -->
+            <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-yuzu-soft to-capy-soft border border-borderWarm shadow-warm-sm flex items-center justify-center shrink-0 overflow-hidden">
+              <svg viewBox="0 0 64 64" class="w-12 h-12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Kapibara z yuzu">
+                <!-- Delikatna para onsenu -->
+                <path class="steam-line" d="M14 18C12.5 15 15.5 13 14 10" stroke="#C9B39E" stroke-width="1.8" stroke-linecap="round"/>
+                <path class="steam-line-delay" d="M51 19C49.5 16 52.5 14 51 11" stroke="#C9B39E" stroke-width="1.8" stroke-linecap="round"/>
+                <!-- Uszy kapibary -->
+                <ellipse cx="19" cy="27" rx="4.5" ry="5.5" transform="rotate(-22 19 27)" fill="#7A4E30"/>
+                <ellipse cx="45" cy="27" rx="4.5" ry="5.5" transform="rotate(22 45 27)" fill="#7A4E30"/>
+                <!-- Głowa kapibary -->
+                <path d="M14 38C14 27.5 21 22 32 22C43 22 50 27.5 50 38C50 47 43 52 32 52C21 52 14 47 14 38Z" fill="#9E6E4A"/>
+                <!-- Pyszczek -->
+                <ellipse cx="32" cy="40.5" rx="11" ry="8" fill="#B5845E"/>
+                <!-- Zamknięte, spokojne oczy zen -->
+                <path d="M21.5 34.5C22.8 36 24.7 36 26 34.5" stroke="#3D2B22" stroke-width="2" stroke-linecap="round"/>
+                <path d="M38 34.5C39.3 36 41.2 36 42.5 34.5" stroke="#3D2B22" stroke-width="2" stroke-linecap="round"/>
+                <!-- Rumieńce -->
+                <ellipse cx="19.5" cy="39" rx="2.6" ry="1.6" fill="#E8983E" opacity="0.45"/>
+                <ellipse cx="44.5" cy="39" rx="2.6" ry="1.6" fill="#E8983E" opacity="0.45"/>
+                <!-- Nosek i spokojny uśmiech -->
+                <path d="M29.5 37.8C30.8 36.8 33.2 36.8 34.5 37.8C34.2 39.2 33 40 32 40C31 40 29.8 39.2 29.5 37.8Z" fill="#4A3225"/>
+                <path d="M32 40V42.2M32 42.2C30.8 43.2 29.6 43.2 28.8 42.5M32 42.2C33.2 43.2 34.4 43.2 35.2 42.5" stroke="#4A3225" stroke-width="1.5" stroke-linecap="round"/>
+                <!-- Owoc Yuzu na głowie -->
+                <circle cx="32" cy="17.5" r="6.5" fill="#E8983E"/>
+                <circle cx="30" cy="15.5" r="1.8" fill="#F8C882" opacity="0.7"/>
+                <!-- Listek na Yuzu -->
+                <path d="M32.5 11.2C35 8.5 39 9 39.5 11.5C37 13 34.2 12.8 32.5 11.2Z" fill="#5B8A67"/>
+                <!-- Tafla ciepłej wody onsenu -->
+                <path d="M8 50C13 48 18 52 24 50C30 48 34 52 40 50C46 48 51 52 56 50V58H8V50Z" fill="#D4E6DC" opacity="0.85"/>
+                <path d="M11 53.5C16 52 21 55 27 53.5C33 52 38 55 44 53.5C49 52.3 52 53.8 54 53.5" stroke="#8FB8A0" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-espresso leading-tight">Mój Budżet i Inwestycje</h1>
+              <p class="text-xs text-taupe font-medium">Spokojne finanse w stylu kapibary</p>
+            </div>
+          </div>
+
+          <!-- Dyskretny przycisk resetu na mobile -->
+          <button
+            onclick="openResetModal()"
+            class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-taupe bg-capy-soft/80 hover:bg-capy-soft rounded-xl border border-borderWarm transition"
+            title="Resetuj przykładowe dane"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Reset
+          </button>
+        </div>
+
+        <!-- Nawigacja pigułkowa (3 zakładki) + reset na desktopie -->
+        <div class="flex items-center justify-between lg:justify-end gap-3">
+          <nav class="flex bg-capy-soft/80 border border-borderWarm/80 p-1.5 rounded-full w-full lg:w-auto" aria-label="Zakładki główne">
+            <button
+              id="nav-overview"
+              onclick="switchTab('overview')"
+              class="flex-1 lg:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-full transition-all"
+            >
+              Przegląd
+            </button>
+            <button
+              id="nav-expenses"
+              onclick="switchTab('expenses')"
+              class="flex-1 lg:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-full transition-all"
+            >
+              Wydatki
+            </button>
+            <button
+              id="nav-savings"
+              onclick="switchTab('savings')"
+              class="flex-1 lg:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-full transition-all"
+            >
+              Oszczędzanie i inwestycje
+            </button>
+          </nav>
+
+          <button
+            onclick="openResetModal()"
+            class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-taupe bg-card border border-borderWarm hover:bg-capy-soft/70 hover:text-espresso rounded-full shadow-warm-sm transition whitespace-nowrap"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Resetuj przykładowe dane
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- GŁÓWNA ZAWARTOŚĆ                                          -->
+  <!-- ========================================================= -->
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- INTERAKTYWNY WSKAŹNIK SPOKOJU KAPIBARY (widoczny na górze) -->
+    <div id="zen-banner" class="bg-card rounded-[22px] border border-borderWarm shadow-warm-sm px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors">
+      <div class="flex items-center gap-3.5">
+        <div id="zen-badge-icon" class="w-11 h-11 rounded-2xl bg-sage-soft text-sage flex items-center justify-center shrink-0">
+          <!-- Małe SVG Yuzu -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="13" r="7.5" fill="#E8983E"/>
+            <circle cx="9.8" cy="10.8" r="1.8" fill="#FCE0B6" opacity="0.8"/>
+            <path d="M12.5 5.6C14.8 3.2 18.2 3.8 18.6 6C16.4 7.2 14 7 12.5 5.6Z" fill="#5B8A67"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-taupe">Wskaźnik Spokoju Kapibary</span>
+            <span id="zen-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sage-soft text-sage">Pełny Zen</span>
+          </div>
+          <p id="zen-message" class="text-sm font-medium text-espresso mt-0.5">
+            Kapibara relaksuje się w ciepłym onsenie — Twój budżet jest świetnie zbilansowany.
+          </p>
+        </div>
+      </div>
+
+      <!-- Pasek poziomu spokoju -->
+      <div class="w-full sm:w-52 shrink-0">
+        <div class="flex items-center justify-between text-xs font-semibold text-taupe mb-1.5">
+          <span>Poziom spokoju</span>
+          <span id="zen-score-label" class="tabular-nums text-sage font-bold">95 / 100</span>
+        </div>
+        <div class="w-full h-2.5 bg-capy-soft rounded-full overflow-hidden">
+          <div id="zen-score-bar" class="h-full bg-sage rounded-full transition-all duration-500" style="width: 95%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ZAKŁADKA 1: PRZEGLĄD                                      -->
+    <!-- ========================================================= -->
+    <section id="tab-overview" class="tab-panel space-y-6">
+
+      <!-- Wyróżnione pole Miesięcznego przychodu netto -->
+      <div class="bg-card/95 backdrop-blur-xs rounded-[24px] border border-borderWarm shadow-warm p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="max-w-xl">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-capy-dark bg-yuzu-soft px-3 py-1 rounded-full mb-2">
+            <svg class="w-3.5 h-3.5 text-yuzu" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="13" r="8"/><path d="M13 5c2-2 5-1.5 5.5.5-2 1.2-4 1-5.5-.5z" fill="#5B8A67"/></svg>
+            Podstawa Twojego miesiąca
+          </span>
+          <h2 class="text-lg sm:text-xl font-bold text-espresso">Miesięczny przychód netto</h2>
+          <p class="text-sm text-taupe">Wpisz łączną kwotę wpływającą na konto — możesz ręcznie ustalić wydatki albo kliknąć magiczny podział 50/30/20, a kapibara poukłada budżet za Ciebie.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto shrink-0">
+          <div class="flex items-center gap-2 bg-cream border-2 border-borderWarm rounded-2xl px-4 py-3 focus-within:border-capy focus-within:ring-4 focus-within:ring-capy/10 transition w-full sm:w-52">
+            <input
+              id="income-input"
+              type="number"
+              min="0"
+              step="100"
+              class="w-full bg-transparent text-2xl font-extrabold text-espresso tabular-nums focus:outline-none text-right"
+              placeholder="0"
+            />
+            <span class="text-sm font-bold text-taupe">zł</span>
+          </div>
+
+          <!-- Przycisk automatycznego, mądrego podziału 50/30/20 -->
+          <button
+            id="btn-auto-split"
+            type="button"
+            onclick="autoSplitBudget503020()"
+            class="group inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-capy via-capy-dark to-[#5B8A67] hover:brightness-110 active:scale-[0.98] text-white font-bold text-sm shadow-warm transition-all cursor-pointer"
+            title="Automatycznie podziel przychód na wszystkie kategorie w zakładce Wydatki i Oszczędzanie według metody 50/30/20"
+          >
+            <svg class="w-5 h-5 text-yuzu-soft shrink-0 group-hover:rotate-12 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+            </svg>
+            <span class="text-left leading-tight">
+              <span class="block">Rozdziel 50/30/20</span>
+              <span class="block text-[11px] font-medium text-cream/85">Mądry automat budżetowy</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Karty KPI -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- KPI 1: Przychód netto -->
+        <div class="bg-card rounded-[22px] border border-borderWarm shadow-warm-sm p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold text-taupe uppercase tracking-wide">Przychód netto</span>
+            <div class="w-9 h-9 rounded-xl bg-capy-soft text-capy flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+            </div>
+          </div>
+          <p id="kpi-income" class="text-2xl font-extrabold text-espresso tabular-nums tracking-tight">0 zł</p>
+          <p class="text-xs text-taupe mt-1">100% miesięcznego budżetu</p>
+        </div>
+
+        <!-- KPI 2: Wydatki łącznie -->
+        <div class="bg-card rounded-[22px] border border-borderWarm shadow-warm-sm p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold text-taupe uppercase tracking-wide">Wydatki łącznie</span>
+            <div class="w-9 h-9 rounded-xl bg-yuzu-soft text-yuzu-dark flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z" />
+              </svg>
+            </div>
+          </div>
+          <p id="kpi-expenses" class="text-2xl font-extrabold text-espresso tabular-nums tracking-tight">0 zł</p>
+          <p id="kpi-expenses-pct" class="text-xs text-taupe tabular-nums mt-1">0% przychodu</p>
+        </div>
+
+        <!-- KPI 3: Oszczędności i inwestycje miesięcznie -->
+        <div class="bg-card rounded-[22px] border border-borderWarm shadow-warm-sm p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold text-taupe uppercase tracking-wide">Oszczędności / mies.</span>
+            <div class="w-9 h-9 rounded-xl bg-sage-soft text-sage flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+              </svg>
+            </div>
+          </div>
+          <p id="kpi-savings" class="text-2xl font-extrabold text-sage tabular-nums tracking-tight">0 zł</p>
+          <p id="kpi-savings-pct" class="text-xs text-taupe tabular-nums mt-1">0% przychodu</p>
+        </div>
+
+        <!-- KPI 4: Wolne środki / Bilans -->
+        <div class="bg-card rounded-[22px] border border-borderWarm shadow-warm-sm p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold text-taupe uppercase tracking-wide">Wolne środki / Bilans</span>
+            <div id="kpi-balance-icon" class="w-9 h-9 rounded-xl bg-capy-soft text-capy flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6" />
+              </svg>
+            </div>
+          </div>
+          <p id="kpi-balance" class="text-2xl font-extrabold text-espresso tabular-nums tracking-tight">0 zł</p>
+          <p id="kpi-balance-note" class="text-xs text-taupe mt-1">Pozostało do rozdysponowania</p>
+        </div>
+      </div>
+
+      <!-- Wykres kołowy + Zasada 50/30/20 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Wykres podziału budżetu -->
+        <div class="lg:col-span-5 bg-card rounded-[24px] border border-borderWarm shadow-warm p-6 flex flex-col">
+          <h3 class="text-lg font-bold text-espresso">Podział miesięcznego budżetu</h3>
+          <p class="text-xs text-taupe mb-5">Niezbędne, przyjemności, inwestycje oraz wolne środki</p>
+          <div class="relative flex-1 min-h-[260px] flex items-center justify-center">
+            <canvas id="overview-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Zasada 50/30/20 -->
+        <div class="lg:col-span-7 bg-card rounded-[24px] border border-borderWarm shadow-warm p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-5">
+              <div>
+                <h3 class="text-lg font-bold text-espresso">Zasada 50 / 30 / 20</h3>
+                <p class="text-xs text-taupe">Porównanie Twojego miesiąca ze zdrowym podziałem finansów</p>
+              </div>
+              <span class="text-xs font-bold text-capy-dark bg-capy-soft px-3 py-1 rounded-full">Harmonia budżetu</span>
+            </div>
+
+            <div class="space-y-5">
+              <!-- Niezbędne -->
+              <div>
+                <div class="flex items-center justify-between text-sm mb-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-capy"></span>
+                    <span class="font-semibold text-espresso">Niezbędne wydatki</span>
+                    <span class="text-xs text-taupe">(cel: ≤ 50%)</span>
+                  </div>
+                  <div class="text-right tabular-nums">
+                    <span id="bar-essential-val" class="font-bold text-espresso">0 zł</span>
+                    <span id="bar-essential-pct" class="text-xs font-bold text-capy ml-1.5">0%</span>
+                  </div>
+                </div>
+                <div class="w-full h-3 bg-capy-soft rounded-full overflow-hidden">
+                  <div id="bar-essential-fill" class="h-full bg-capy rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Przyjemności -->
+              <div>
+                <div class="flex items-center justify-between text-sm mb-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-yuzu"></span>
+                    <span class="font-semibold text-espresso">Przyjemności i styl życia</span>
+                    <span class="text-xs text-taupe">(cel: ≤ 30%)</span>
+                  </div>
+                  <div class="text-right tabular-nums">
+                    <span id="bar-lifestyle-val" class="font-bold text-espresso">0 zł</span>
+                    <span id="bar-lifestyle-pct" class="text-xs font-bold text-yuzu-dark ml-1.5">0%</span>
+                  </div>
+                </div>
+                <div class="w-full h-3 bg-yuzu-soft rounded-full overflow-hidden">
+                  <div id="bar-lifestyle-fill" class="h-full bg-yuzu rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Oszczędności i inwestycje -->
+              <div>
+                <div class="flex items-center justify-between text-sm mb-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-sage"></span>
+                    <span class="font-semibold text-espresso">Oszczędności i inwestycje</span>
+                    <span class="text-xs text-taupe">(cel: ≥ 20%)</span>
+                  </div>
+                  <div class="text-right tabular-nums">
+                    <span id="bar-savings-val" class="font-bold text-espresso">0 zł</span>
+                    <span id="bar-savings-pct" class="text-xs font-bold text-sage ml-1.5">0%</span>
+                  </div>
+                </div>
+                <div class="w-full h-3 bg-sage-soft rounded-full overflow-hidden">
+                  <div id="bar-savings-fill" class="h-full bg-sage rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Wolne środki -->
+              <div>
+                <div class="flex items-center justify-between text-sm mb-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-[#D8C5B2]"></span>
+                    <span class="font-semibold text-espresso">Wolne środki (rezerwa)</span>
+                  </div>
+                  <div class="text-right tabular-nums">
+                    <span id="bar-free-val" class="font-bold text-espresso">0 zł</span>
+                    <span id="bar-free-pct" class="text-xs font-bold text-taupe ml-1.5">0%</span>
+                  </div>
+                </div>
+                <div class="w-full h-3 bg-cream rounded-full overflow-hidden border border-borderWarm/60">
+                  <div id="bar-free-fill" class="h-full bg-[#C8B29D] rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Wskazówka od kapibary -->
+          <div id="overview-tip" class="mt-6 p-4 rounded-2xl bg-sage-soft/80 border border-sage/20 text-xs sm:text-sm text-espresso flex items-start gap-3">
+            <svg class="w-5 h-5 text-sage shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="overview-tip-text">Świetna równowaga budżetu!</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRZYJAZNE WYJAŚNIENIE NA DOLE PRZEGLĄDU (język na "Ty", prosto i zrozumiale) -->
+      <div id="budget-explanation-card" class="bg-card/95 backdrop-blur-xs rounded-[26px] border border-borderWarm shadow-warm p-6 sm:p-7 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-borderWarm/80">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-yuzu-soft to-sage-soft border border-borderWarm flex items-center justify-center shrink-0">
+              <!-- Mała uśmiechnięta kapibara doradca -->
+              <svg viewBox="0 0 64 64" class="w-10 h-10" fill="none">
+                <ellipse cx="20" cy="27" rx="4" ry="5" transform="rotate(-20 20 27)" fill="#7A4E30"/>
+                <ellipse cx="44" cy="27" rx="4" ry="5" transform="rotate(20 44 27)" fill="#7A4E30"/>
+                <path d="M15 38C15 28 22 23 32 23C42 23 49 28 49 38C49 46 42 51 32 51C22 51 15 46 15 38Z" fill="#9E6E4A"/>
+                <ellipse cx="32" cy="40" rx="10" ry="7.5" fill="#B5845E"/>
+                <path d="M22 34.5C23.5 36 25 36 26.5 34.5" stroke="#3D2B22" stroke-width="2" stroke-linecap="round"/>
+                <path d="M37.5 34.5C39 36 40.5 36 42 34.5" stroke="#3D2B22" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="32" cy="18" r="6" fill="#E8983E"/>
+                <path d="M32.5 12C35 9.5 38.5 10 39 12.2C36.5 13.5 34 13.3 32.5 12Z" fill="#5B8A67"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-lg sm:text-xl font-bold text-espresso">Dlaczego właśnie tak podzieliłem Twoje pieniądze? 🍊</h3>
+              <p class="text-xs sm:text-sm text-taupe">Krótko, po ludzku i bez trudnego finansowego żargonu — żebyś dokładnie wiedział, skąd się to wzięło.</p>
+            </div>
+          </div>
+          <span id="explanation-status-badge" class="self-start sm:self-center text-xs font-bold px-3.5 py-1.5 rounded-full bg-capy-soft text-capy-dark border border-borderWarm whitespace-nowrap">
+            Podgląd metody 50/30/20
+          </span>
+        </div>
+
+        <!-- Wstęp na "Ty" -->
+        <p id="explanation-intro" class="text-sm sm:text-[15px] leading-relaxed text-espresso/95">
+          Hej! Cały ten podział opiera się na sprawdzonej, prostej metodzie <strong>50/30/20</strong>, którą polecają ekonomiści na całym świecie — bo działa nawet wtedy, gdy dopiero zaczynasz ogarniać swoje finanse. Nie chodzi o to, żeby liczyć każdy grosz z kalkulatorem w ręku, tylko żeby Twoje pieniądze od razu wiedziały, gdzie mają iść.
+        </p>
+
+        <!-- 3 przejrzyste kafelki tłumaczące każdą część -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- 50% -->
+          <div class="rounded-2xl bg-cream/90 border border-borderWarm p-4 sm:p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-capy-dark bg-capy-soft px-2.5 py-1 rounded-full">50% • Baza 🏠</span>
+                <span id="exp-50-amount" class="text-sm font-extrabold text-espresso tabular-nums">0 zł</span>
+              </div>
+              <h4 class="font-bold text-espresso mb-1.5">Najpierw spokój głowy</h4>
+              <p class="text-xs sm:text-sm text-taupe leading-relaxed">
+                Połowa Twojej wypłaty zabezpiecza to, bez czego się nie obejdziesz: dach nad głową, rachunki, jedzenie, dojazdy, zdrowie i <strong>opłaty za studia</strong>. Kiedy te koszty mieszczą się w 50%, śpisz spokojnie i nie martwisz się pod koniec miesiąca, czy starczy na czynsz.
+              </p>
+            </div>
+          </div>
+
+          <!-- 30% -->
+          <div class="rounded-2xl bg-cream/90 border border-borderWarm p-4 sm:p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-yuzu-dark bg-yuzu-soft px-2.5 py-1 rounded-full">30% • Życie ☕</span>
+                <span id="exp-30-amount" class="text-sm font-extrabold text-espresso tabular-nums">0 zł</span>
+              </div>
+              <h4 class="font-bold text-espresso mb-1.5">Bo życie to nie same rachunki</h4>
+              <p class="text-xs sm:text-sm text-taupe leading-relaxed">
+                Budżet to nie kara! Jeśli odetniesz wszystkie przyjemności, po dwóch tygodniach rzucisz plan w kąt. Dlatego aż 30% idzie na kawę ze znajomymi, hobby, wyjścia i <strong>prezenty dla bliskich</strong> — wydajesz tę pulę bez żadnych wyrzutów sumienia.
+              </p>
+            </div>
+          </div>
+
+          <!-- 20% -->
+          <div class="rounded-2xl bg-sage-soft/55 border border-sage/25 p-4 sm:p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-sage-dark bg-sage-soft px-2.5 py-1 rounded-full">20% • Przyszłość 🌱</span>
+                <span id="exp-20-amount" class="text-sm font-extrabold text-sage-dark tabular-nums">0 zł</span>
+              </div>
+              <h4 class="font-bold text-espresso mb-1.5">Pieniądze, które pracują dla Ciebie</h4>
+              <p id="exp-20-details" class="text-xs sm:text-sm text-taupe leading-relaxed">
+                Tę jedną piątą rozbiłem mądrze na cztery koszyki: najwięcej idzie na <strong>ETF-y</strong> (bezpieczne inwestowanie w setki firm naraz) oraz <strong>IKE</strong> (gdzie nie płacisz 19% podatku Belki). Do tego dorzucamy <strong>IKZE</strong> (żeby dostać realny zwrot podatku w PIT) i mniejszą część na pojedyncze <strong>akcje</strong> — dla nauki i szansy na wyższy zysk.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Podsumowanie przyjaznym tonem -->
+        <div class="rounded-2xl bg-yuzu-soft/60 border border-yuzu/25 px-4 py-3.5 text-xs sm:text-sm text-espresso leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p id="explanation-footer-note">
+            💡 <strong>Złota zasada ekonomii:</strong> traktuj tę symulację jak wygodny punkt startowy. Jeśli w tym miesiącu np. czynsz masz niższy, a na studia wydajesz więcej — po prostu wejdź w zakładkę <strong>Wydatki</strong> i popraw jedną kwotę. Liczy się regularność, nie perfekcja!
+          </p>
+          <button
+            type="button"
+            onclick="switchTab('expenses')"
+            class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-card hover:bg-capy-soft text-capy-dark font-bold text-xs border border-borderWarm shadow-warm-sm transition"
+          >
+            Zobacz podział w Wydatkach →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ZAKŁADKA 2: WYDATKI                                       -->
+    <!-- ========================================================= -->
+    <section id="tab-expenses" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Sekcja 1: Niezbędne wydatki -->
+        <div class="bg-card rounded-[24px] border border-borderWarm shadow-warm p-5 sm:p-6 flex flex-col">
+          <div class="flex items-start justify-between gap-4 pb-4 border-b border-borderWarm/80">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-terracotta"></span>
+                <h2 class="text-lg font-bold text-espresso">Niezbędne wydatki</h2>
+              </div>
+              <p class="text-xs text-taupe mt-0.5">Mieszkanie, media, edukacja i codzienne potrzeby</p>
+            </div>
+            <div class="text-right tabular-nums shrink-0">
+              <p id="essential-total" class="text-lg font-extrabold text-espresso">0 zł</p>
+              <p id="essential-pct" class="text-xs font-bold text-terracotta">0% przychodu</p>
+            </div>
+          </div>
+
+          <!-- Lista kategorii -->
+          <div id="essential-list" class="divide-y divide-borderWarm/60 my-2 flex-1"></div>
+
+          <!-- Dodawanie nowej pozycji -->
+          <form onsubmit="addExpenseItem(event, 'essential')" class="mt-4 pt-4 border-t border-borderWarm/80 flex flex-col gap-2">
+            <input
+              id="new-essential-name"
+              type="text"
+              placeholder="Nowa kategoria (np. Ubezpieczenie)"
+              class="w-full px-3.5 py-2 text-sm bg-cream border border-borderWarm rounded-xl text-espresso placeholder:text-taupe/70 focus:outline-none focus:border-terracotta focus:ring-2 focus:ring-terracotta/15"
+              required
+            />
+            <div class="flex gap-2">
+              <input
+                id="new-essential-amount"
+                type="number"
+                min="0"
+                step="10"
+                placeholder="Kwota (zł)"
+                class="flex-1 px-3 py-2 text-sm bg-cream border border-borderWarm rounded-xl text-espresso tabular-nums text-right focus:outline-none focus:border-terracotta focus:ring-2 focus:ring-terracotta/15"
+                required
+              />
+              <button
+                type="submit"
+                class="px-4 py-2 bg-terracotta hover:bg-terracotta-dark text-white text-sm font-semibold rounded-xl shadow-warm-sm transition whitespace-nowrap"
+              >
+                + Dodaj
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Sekcja 2: Przyjemności i styl życia -->
+        <div class="bg-card rounded-[24px] border border-borderWarm shadow-warm p-5 sm:p-6 flex flex-col">
+          <div class="flex items-start justify-between gap-4 pb-4 border-b border-borderWarm/80">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-yuzu"></span>
+                <h2 class="text-lg font-bold text-espresso">Przyjemności i styl życia</h2>
+              </div>
+              <p class="text-xs text-taupe mt-0.5">Kawiarnie, rozrywka, hobby i prezenty dla bliskich</p>
+            </div>
+            <div class="text-right tabular-nums shrink-0">
+              <p id="lifestyle-total" class="text-lg font-extrabold text-espresso">0 zł</p>
+              <p id="lifestyle-pct" class="text-xs font-bold text-yuzu-dark">0% przychodu</p>
+            </div>
+          </div>
+
+          <!-- Lista kategorii -->
+          <div id="lifestyle-list" class="divide-y divide-borderWarm/60 my-2 flex-1"></div>
+
+          <!-- Dodawanie nowej pozycji -->
+          <form onsubmit="addExpenseItem(event, 'lifestyle')" class="mt-4 pt-4 border-t border-borderWarm/80 flex flex-col gap-2">
+            <input
+              id="new-lifestyle-name"
+              type="text"
+              placeholder="Nowa kategoria (np. Weekend w spa)"
+              class="w-full px-3.5 py-2 text-sm bg-cream border border-borderWarm rounded-xl text-espresso placeholder:text-taupe/70 focus:outline-none focus:border-yuzu focus:ring-2 focus:ring-yuzu/20"
+              required
+            />
+            <div class="flex gap-2">
+              <input
+                id="new-lifestyle-amount"
+                type="number"
+                min="0"
+                step="10"
+                placeholder="Kwota (zł)"
+                class="flex-1 px-3 py-2 text-sm bg-cream border border-borderWarm rounded-xl text-espresso tabular-nums text-right focus:outline-none focus:border-yuzu focus:ring-2 focus:ring-yuzu/20"
+                required
+              />
+              <button
+                type="submit"
+                class="px-4 py-2 bg-yuzu hover:bg-yuzu-dark text-white text-sm font-semibold rounded-xl shadow-warm-sm transition whitespace-nowrap"
+              >
+                + Dodaj
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Sekcja 3: Oszczędzanie (NOWA SEKCJA z dwukierunkową synchronizacją) -->
+        <div class="bg-card rounded-[24px] border-2 border-sage/30 shadow-warm p-5 sm:p-6 flex flex-col">
+          <div class="flex items-start justify-between gap-3 pb-4 border-b border-borderWarm/80">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="w-3 h-3 rounded-full bg-sage"></span>
+                <h2 class="text-lg font-bold text-espresso">Oszczędzanie</h2>
+              </div>
+              <span class="inline-flex items-center gap-1 mt-1.5 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-sage-soft text-sage-dark border border-sage/25">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+                </svg>
+                Zsynchronizowane z zakładką Oszczędzanie
+              </span>
+            </div>
+            <div class="text-right tabular-nums shrink-0">
+              <p id="savings-exp-total" class="text-lg font-extrabold text-sage-dark">0 zł</p>
+              <p id="savings-exp-pct" class="text-xs font-bold text-sage">0% przychodu</p>
+            </div>
+          </div>
+
+          <!-- Lista pozycji oszczędnościowych -->
+          <div id="savings-exp-list" class="divide-y divide-borderWarm/60 my-2 flex-1"></div>
+
+          <!-- Dodawanie nowej pozycji oszczędnościowej -->
+          <form onsubmit="addExpenseItem(event, 'savings')" class="mt-4 pt-4 border-t border-borderWarm/80 flex flex-col gap-2">
+            <input
+              id="new-savings-name"
+              type="text"
+              placeholder="Nowa pozycja (np. Obligacje skarbowe)"
+              class="w-full px-3.5 py-2 text-sm bg-cream border border-borderWarm rounded-xl text-espresso placeholder:text-taupe/70 focus:outline-none focus:border-sage focus:ring-2 focus:ring-sage/20"
+              required
+            />
+            <div class="flex gap-2">
+              <input
+                id="new-savings-amount"
+                type="number"
+                min="0"
+                step="50"
+                placeholder="Kwota / mies."
+                class="flex-1 px-3 py-2 text-sm bg-cream border border-borderWarm rounded-xl text-espresso tabular-nums text-right focus:outline-none focus:border-sage focus:ring-2 focus:ring-sage/20"
+                required
+              />
+              <button
+                type="submit"
+                class="px-4 py-2 bg-sage hover:bg-sage-dark text-white text-sm font-semibold rounded-xl shadow-warm-sm transition whitespace-nowrap"
+              >
+                + Dodaj
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ZAKŁADKA 3: OSZCZĘDZANIE I INWESTYCJE                     -->
+    <!-- ========================================================= -->
+    <section id="tab-savings" class="tab-panel hidden space-y-6">
+
+      <!-- 4 KARTY PORTFELA -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+        <!-- 1. KARTA IKE -->
+        <div class="bg-card rounded-[24px] border border-borderWarm shadow-warm p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-2xl bg-sage-soft text-sage flex items-center justify-center font-bold text-sm">IKE</div>
+              <div>
+                <h3 class="text-base font-bold text-espresso">IKE — Indywidualne Konto Emerytalne</h3>
+                <p class="text-xs text-taupe">Bez podatku Belki • Ustawowy limit 2026: 28 260 zł</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-4">
+              <div>
+                <label class="block text-xs font-semibold text-taupe mb-1">Wpłaty w 2026 r. (zł)</label>
+                <input id="inv-ike-ytd" type="number" min="0" step="100" class="w-full px-3 py-2.5 text-sm font-bold text-espresso tabular-nums bg-cream border border-borderWarm rounded-xl focus:outline-none focus:border-sage focus:ring-2 focus:ring-sage/15" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-taupe mb-1">Miesięczna wpłata (zł)</label>
+                <input id="inv-ike-monthly" type="number" min="0" step="50" class="w-full px-3 py-2.5 text-sm font-bold text-sage-dark tabular-nums bg-sage-soft/60 border border-sage/30 rounded-xl focus:outline-none focus:border-sage focus:ring-2 focus:ring-sage/15" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Pasek limitu IKE 2026 -->
+          <div class="pt-3.5 border-t border-borderWarm/70">
+            <div class="flex items-center justify-between text-xs font-semibold text-taupe mb-2 tabular-nums">
+              <span id="ike-limit-pct">Wykorzystano: 0%</span>
+              <span id="ike-limit-left" class="text-sage-dark font-bold">Pozostało: 28 260 zł</span>
+            </div>
+            <div class="w-full h-2.5 bg-sage-soft rounded-full overflow-hidden">
+              <div id="ike-limit-bar" class="h-full bg-sage rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p id="ike-annual-forecast" class="text-[11px] text-taupe mt-2 tabular-nums">Prognoza roczna z wpłat miesięcznych: 0 zł</p>
+          </div>
+        </div>
+
+        <!-- 2. KARTA IKZE -->
+        <div class="bg-card rounded-[24px] border border-borderWarm shadow-warm p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-capy-soft text-capy flex items-center justify-center font-bold text-xs">IKZE</div>
+                <div>
+                  <h3 class="text-base font-bold text-espresso">IKZE — Ulga w podatku PIT</h3>
+                  <p class="text-xs text-taupe">Odliczenie od podstawy opodatkowania</p>
+                </div>
+              </div>
+              <!-- Przełącznik Etat / JDG -->
+              <div class="inline-flex bg-capy-soft p-1 rounded-xl text-[11px] font-bold">
+                <button id="btn-ikze-etat" onclick="setIkzeType('etat')" class="px-2.5 py-1 rounded-lg transition">Etat</button>
+                <button id="btn-ikze-jdg" onclick="setIkzeType('jdg')" class="px-2.5 py-1 rounded-lg transition">JDG</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-4">
+              <div>
+                <label class="block text-xs font-semibold text-taupe mb-1">Wpłaty w 2026 r. (zł)</label>
+                <input id="inv-ikze-ytd" type="number" min="0" step="100" class="w-full px-3 py-2.5 text-sm font-bold text-espresso tabular-nums bg-cream border border-borderWarm rounded-xl focus:outline-none focus:border-capy focus:ring-2 focus:ring-capy/15" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-taupe mb-1">Miesięczna wpłata (zł)</label>
+                <input id="inv-ikze-monthly" type="number" min="0" step="50" class="w-full px-3 py-2.5 text-sm font-bold text-capy-dark tabular-nums bg-capy-soft/60 border border-capy/30 rounded-xl focus:outline-none focus:border-capy focus:ring-2 focus:ring-capy/15" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Pasek limitu IKZE 2026 + Kalkulator ulgi PIT (12% / 32% / 19%) -->
+          <div class="pt-3.5 border-t border-borderWarm/70 space-y-3">
+            <div>
+              <div class="flex items-center justify-between text-xs font-semibold text-taupe mb-1.5 tabular-nums">
+                <span id="ikze-limit-pct">Wykorzystano: 0%</span>
+                <span id="ikze-limit-max-label">Limit: 11 304 zł</span>
+              </div>
+              <div class="w-full h-2.5 bg-capy-soft rounded-full overflow-hidden">
+                <div id="ikze-limit-bar" class="h-full bg-capy rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-cream rounded-xl px-3 py-2 border border-borderWarm/80">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-semibold text-taupe">Stawka PIT:</span>
+                <div class="inline-flex bg-capy-soft p-0.5 rounded-lg text-[11px] font-bold">
+                  <button id="btn-pit-12" onclick="setPitRate(12)" class="px-2 py-0.5 rounded-md transition">12%</button>
+                  <button id="btn-pit-32" onclick="setPitRate(32)" class="px-2 py-0.5 rounded-md transition">32%</button>
+                  <button id="btn-pit-19" onclick="setPitRate(19)" class="px-2 py-0.5 rounded-md transition">19% lin.</button>
+                </div>
+              </div>
+              <div class="text-xs font-bold text-sage-dark tabular-nums">
+                Zwrot PIT: <span id="ikze-pit-refund">0 zł</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. KARTA AKCJE GIEŁDOWE -->
+        <div class="bg-card rounded-[24px] border border-borderWarm shadow-warm p-5 sm:p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-2xl bg-yuzu-soft text-yuzu-dark flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-espresso">Kasa zainwestowana w akcje</h3>
+              <p class="text-xs text-taupe">Indywidualne spółki z GPW i rynków zagranicznych</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-taupe mb-1">Zainwestowany kapitał (zł)</label>
+              <input id="inv-stocks-capital" type="number" min="0" step="100" class="w-full px-3 py-2.5 text-sm font-bold text-espresso tabular-nums bg-cream border border-borderWarm rounded-xl focus:outline-none focus:border-yuzu focus:ring-2 focus:ring-yuzu/20" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-taupe mb-1">Miesięczna wpłata (zł)</label>
+              <input id="inv-stocks-monthly" type="number" min="0" step="50" class="w-full px-3 py-2.5 text-sm font-bold text-yuzu-dark tabular-nums bg-yuzu-soft/60 border border-yuzu/35 rounded-xl focus:outline-none focus:border-yuzu focus:ring-2 focus:ring-yuzu/20" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. KARTA ETF-Y -->
+        <div class="bg-card rounded-[24px] border border-borderWarm shadow-warm p-5 sm:p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-2xl bg-[#EFE8DF] text-espresso flex items-center justify-center font-bold text-xs">ETF</div>
+            <div>
+              <h3 class="text-base font-bold text-espresso">ETF-y (Fundusze indeksowe)</h3>
+              <p class="text-xs text-taupe">Szeroki rynek: S&amp;P 500, MSCI World, rynki globalne</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-taupe mb-1">Zainwestowany kapitał (zł)</label>
+              <input id="inv-etf-capital" type="number" min="0" step="100" class="w-full px-3 py-2.5 text-sm font-bold text-espresso tabular-nums bg-cream border border-borderWarm rounded-xl focus:outline-none focus:border-capy focus:ring-2 focus:ring-capy/15" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-taupe mb-1">Miesięczna wpłata (zł)</label>
+              <input id="inv-etf-monthly" type="number" min="0" step="50" class="w-full px-3 py-2.5 text-sm font-bold text-espresso tabular-nums bg-[#EFE8DF]/70 border border-borderWarm rounded-xl focus:outline-none focus:border-capy focus:ring-2 focus:ring-capy/15" />
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- PODSUMOWANIE PORTFELA + WYKRES STRUKTURY -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-card rounded-[24px] border border-borderWarm shadow-warm p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-bold text-espresso mb-1">Podsumowanie Twojego portfela</h3>
+            <p class="text-xs text-taupe mb-5">Łączny zgromadzony kapitał (IKE + IKZE + Akcje + ETF-y) i tempo budowania majątku</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+              <div class="p-4 rounded-2xl bg-gradient-to-br from-espresso to-capy-dark text-cream">
+                <p class="text-xs text-cream/80 font-medium">Łączny kapitał w portfelu</p>
+                <p id="portfolio-total-capital" class="text-2xl sm:text-3xl font-extrabold tabular-nums mt-1 tracking-tight">0 zł</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-sage-soft border border-sage/25">
+                <p class="text-xs text-sage-dark font-semibold">Odkładane miesięcznie</p>
+                <p id="portfolio-total-monthly" class="text-2xl sm:text-3xl font-extrabold text-sage-dark tabular-nums mt-1 tracking-tight">0 zł</p>
+                <p id="portfolio-annual-projection" class="text-xs text-sage font-medium tabular-nums mt-1">Rocznie: 0 zł nowych wpłat</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-borderWarm/70 text-center tabular-nums">
+            <div class="p-3 rounded-2xl bg-cream border border-borderWarm/60">
+              <p class="text-[11px] font-semibold text-taupe">IKE</p>
+              <p id="share-ike" class="text-sm font-extrabold text-sage">0%</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-cream border border-borderWarm/60">
+              <p class="text-[11px] font-semibold text-taupe">IKZE</p>
+              <p id="share-ikze" class="text-sm font-extrabold text-capy">0%</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-cream border border-borderWarm/60">
+              <p class="text-[11px] font-semibold text-taupe">Akcje</p>
+              <p id="share-stocks" class="text-sm font-extrabold text-yuzu-dark">0%</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-cream border border-borderWarm/60">
+              <p class="text-[11px] font-semibold text-taupe">ETF-y</p>
+              <p id="share-etf" class="text-sm font-extrabold text-espresso">0%</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-card rounded-[24px] border border-borderWarm shadow-warm p-6 flex flex-col">
+          <h3 class="text-lg font-bold text-espresso">Struktura portfela</h3>
+          <p class="text-xs text-taupe mb-4">Udział IKE, IKZE, Akcji i ETF-ów w kapitale</p>
+          <div class="relative flex-1 min-h-[220px] flex items-center justify-center">
+            <canvas id="portfolio-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEKCJA NA DOLE: NAJPOPULARNIEJSZE AKTYWNE AKCJE (GPW i USA) -->
+      <div class="bg-card rounded-[24px] border border-borderWarm shadow-warm p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-borderWarm/80">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-lg font-bold text-espresso">Najpopularniejsze aktywne akcje (GPW i USA)</h3>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sage-dark bg-sage-soft px-2.5 py-0.5 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>
+                12 spółek
+              </span>
+            </div>
+            <p class="text-xs text-taupe mt-1">Podgląd kursów z symulacją ruchu lub rzeczywiste notowania w widżecie TradingView.</p>
+          </div>
+
+          <!-- Przełącznik 2 trybów: Tabela kursów / Widżet TradingView -->
+          <div class="inline-flex bg-capy-soft p-1 rounded-full self-start md:self-auto border border-borderWarm/70">
+            <button
+              id="btn-market-table"
+              onclick="switchMarketView('table')"
+              class="px-4 py-2 text-xs font-bold rounded-full transition-all"
+            >
+              Tabela kursów (GPW &amp; USA)
+            </button>
+            <button
+              id="btn-market-tv"
+              onclick="switchMarketView('tradingview')"
+              class="px-4 py-2 text-xs font-bold rounded-full transition-all"
+            >
+              Widżet na żywo (TradingView)
+            </button>
+          </div>
+        </div>
+
+        <!-- TRYB 1: TABELA KURSÓW -->
+        <div id="market-view-table" class="mt-5">
+          <!-- Filtry, wyszukiwarka, symulacja odświeżenia -->
+          <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 mb-4">
+            <div class="inline-flex bg-cream border border-borderWarm p-1 rounded-xl self-start">
+              <button onclick="setMarketFilter('ALL')" id="filter-ALL" class="px-3 py-1.5 text-xs font-bold rounded-lg transition">Wszystkie</button>
+              <button onclick="setMarketFilter('GPW')" id="filter-GPW" class="px-3 py-1.5 text-xs font-bold rounded-lg transition">GPW</button>
+              <button onclick="setMarketFilter('USA')" id="filter-USA" class="px-3 py-1.5 text-xs font-bold rounded-lg transition">USA</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative flex-1 sm:flex-none">
+                <svg class="w-4 h-4 text-taupe absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                </svg>
+                <input
+                  id="stock-search"
+                  type="text"
+                  placeholder="Szukaj spółki lub tickera..."
+                  oninput="renderStocksTable()"
+                  class="w-full sm:w-52 pl-9 pr-3 py-2 text-xs bg-cream border border-borderWarm rounded-xl text-espresso placeholder:text-taupe/70 focus:outline-none focus:border-capy"
+                />
+              </div>
+
+              <button
+                onclick="simulateMarketTick(true)"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-capy-dark bg-yuzu-soft hover:bg-yuzu/25 border border-yuzu/30 rounded-xl transition"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                </svg>
+                Symuluj odświeżenie
+              </button>
+
+              <!-- Przełącznik auto-odświeżania -->
+              <label class="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-taupe bg-cream border border-borderWarm rounded-xl cursor-pointer select-none">
+                <input id="auto-refresh-toggle" type="checkbox" onchange="toggleAutoRefresh(this.checked)" class="accent-[#5B8A67] w-3.5 h-3.5 rounded" />
+                <span>Auto-ruch (4s)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Responsywna tabela -->
+          <div class="overflow-x-auto rounded-2xl border border-borderWarm">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-cream border-b border-borderWarm text-[11px] font-bold uppercase tracking-wider text-taupe">
+                  <th class="py-3 px-4">Spółka / Ticker</th>
+                  <th class="py-3 px-4">Rynek</th>
+                  <th class="py-3 px-4 text-right">Kurs</th>
+                  <th class="py-3 px-4 text-right">Zmiana dzienna</th>
+                  <th class="py-3 px-4 text-right">Trend (7 sesji)</th>
+                </tr>
+              </thead>
+              <tbody id="stocks-tbody" class="divide-y divide-borderWarm/60 text-sm tabular-nums"></tbody>
+            </table>
+          </div>
+
+          <!-- Notatka o charakterze danych w trybie tabeli -->
+          <div class="mt-4 p-3.5 rounded-2xl bg-cream border border-borderWarm/80 flex items-start gap-2.5 text-xs text-taupe">
+            <svg class="w-4 h-4 text-yuzu shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+            </svg>
+            <p>
+              <strong>Uwaga:</strong> Tryb tabeli prezentuje <strong>kursy poglądowe</strong> (z opcjonalną symulacją mikro-zmian dla wrażenia ruchu na rynku). Aby zobaczyć dokładne notowania giełdowe w czasie rzeczywistym bezpośrednio z sieci, przełącz na zakładkę <strong>Widżet na żywo (TradingView)</strong> powyżej.
+            </p>
+          </div>
+        </div>
+
+        <!-- TRYB 2: WIDŻET NA ŻYWO (TRADINGVIEW) -->
+        <div id="market-view-tv" class="hidden mt-5">
+          <div id="tradingview-container" class="w-full h-[540px] rounded-2xl overflow-hidden border border-borderWarm bg-cream flex items-center justify-center">
+            <p class="text-sm text-taupe">Ładowanie widżetu TradingView...</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- STOPKA -->
+  <footer class="relative z-10 border-t border-borderWarm bg-card/85 backdrop-blur-xs mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-taupe">
+      <span>Mój Budżet i Inwestycje • Spokojne finanse zapisywane automatycznie w przeglądarce</span>
+      <span>Limity 2026: IKE 28 260 zł • IKZE 11 304 zł (Etat) / 16 956 zł (JDG)</span>
+    </div>
+  </footer>
+
+  <!-- MODAL POTWIERDZENIA RESETU (bez confirm()) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-espresso/35 backdrop-blur-xs p-4">
+    <div class="bg-card rounded-[24px] border border-borderWarm shadow-warm max-w-md w-full p-6">
+      <h3 class="text-lg font-bold text-espresso">Resetować przykładowe dane?</h3>
+      <p class="text-sm text-taupe mt-2">
+        Przywróci to domyślny przychód (7 500 zł), początkowe kategorie wydatków oraz przykładowy portfel IKE/IKZE/Akcje/ETF.
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button onclick="closeResetModal()" class="px-4 py-2 text-sm font-semibold text-taupe hover:bg-capy-soft rounded-xl transition">
+          Anuluj
+        </button>
+        <button onclick="confirmResetData()" class="px-4 py-2 text-sm font-semibold text-white bg-capy hover:bg-capy-dark rounded-xl shadow-warm-sm transition">
+          Tak, przywróć
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POWIADOMIENIE TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-2xl bg-espresso text-cream text-xs font-semibold shadow-warm">
+    <span class="w-2 h-2 rounded-full bg-yuzu"></span>
+    <span id="toast-message">Zapisano zmiany</span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- LOGIKA APLIKACJI (JAVASCRIPT)                             -->
+  <!-- ========================================================= -->
+  <script>
+    const STORAGE_KEY = 'capybara_budzet_inwestycje_v3';
+    const IKE_LIMIT_2026 = 28260;
+    const IKZE_LIMITS_2026 = { etat: 11304, jdg: 16956 };
+
+    // Domyślne dane startowe
+    function getDefaultState() {
+      return {
+        income: 7500,
+        lastAutoSplitIncome: null,
+        expenses: {
+          essential: [
+            { id: 'e1', name: 'Czynsz / mieszkanie', amount: 2200, isNew: false },
+            { id: 'e2', name: 'Media i internet', amount: 420, isNew: false },
+            { id: 'e3', name: 'Zakupy spożywcze', amount: 1050, isNew: false },
+            { id: 'e4', name: 'Transport / paliwo', amount: 300, isNew: false },
+            { id: 'e5', name: 'Zdrowie i leki', amount: 150, isNew: false },
+            { id: 'e6', name: 'Opłaty za studia', amount: 550, isNew: true },
+          ],
+          lifestyle: [
+            { id: 'l1', name: 'Restauracje i kawa', amount: 350, isNew: false },
+            { id: 'l2', name: 'Rozrywka i kultura', amount: 180, isNew: false },
+            { id: 'l3', name: 'Subskrypcje', amount: 90, isNew: false },
+            { id: 'l4', name: 'Hobby i sport', amount: 180, isNew: false },
+            { id: 'l5', name: 'Prezent dla znajomych i bliskich', amount: 220, isNew: true },
+          ],
+          savings: [
+            { id: 's_ike', name: 'IKE', amount: 500, linkedKey: 'ike', isNew: false },
+            { id: 's_ikze', name: 'IKZE', amount: 350, linkedKey: 'ikze', isNew: false },
+            { id: 's_stocks', name: 'Kasa zainwestowana w akcje', amount: 350, linkedKey: 'stocks', isNew: false },
+            { id: 's_etf', name: 'ETF-y', amount: 400, linkedKey: 'etf', isNew: false },
+          ],
+        },
+        investments: {
+          ike: { monthly: 500, ytd2026: 11400 },
+          ikze: { monthly: 350, ytd2026: 5400, type: 'etat', pitRate: 12 },
+          stocks: { capital: 14500, monthly: 350 },
+          etf: { capital: 18500, monthly: 400 },
+        },
+      };
+    }
+
+    // Poglądowe dane 12 najpopularniejszych spółek GPW i USA
+    let stocksData = [
+      // GPW (PLN)
+      { name: 'Orlen', ticker: 'PKN', market: 'GPW', price: 123.64, currency: 'PLN', changePct: 1.56, spark: [118.2, 119.5, 120.4, 121.0, 121.7, 122.4, 123.64] },
+      { name: 'PKO BP', ticker: 'PKO', market: 'GPW', price: 103.76, currency: 'PLN', changePct: 1.23, spark: [100.1, 100.8, 101.4, 102.0, 102.5, 102.9, 103.76] },
+      { name: 'CD Projekt', ticker: 'CDR', market: 'GPW', price: 296.80, currency: 'PLN', changePct: 0.44, spark: [286.0, 289.5, 291.0, 294.2, 295.5, 296.0, 296.80] },
+      { name: 'Dino Polska', ticker: 'DNP', market: 'GPW', price: 412.50, currency: 'PLN', changePct: -0.68, spark: [418.0, 417.2, 416.5, 415.0, 415.3, 414.1, 412.50] },
+      { name: 'Allegro', ticker: 'ALE', market: 'GPW', price: 72.66, currency: 'PLN', changePct: 1.28, spark: [69.5, 70.1, 70.8, 71.2, 71.7, 72.1, 72.66] },
+      { name: 'KGHM', ticker: 'KGH', market: 'GPW', price: 148.90, currency: 'PLN', changePct: -1.12, spark: [152.4, 151.8, 151.0, 150.6, 150.2, 149.8, 148.90] },
+      // USA (USD)
+      { name: 'NVIDIA', ticker: 'NVDA', market: 'USA', price: 137.77, currency: 'USD', changePct: 3.45, spark: [126.0, 128.5, 130.2, 131.8, 133.1, 135.4, 137.77] },
+      { name: 'Apple', ticker: 'AAPL', market: 'USA', price: 248.73, currency: 'USD', changePct: 0.66, spark: [243.5, 244.8, 245.2, 246.0, 247.1, 247.9, 248.73] },
+      { name: 'Microsoft', ticker: 'MSFT', market: 'USA', price: 439.20, currency: 'USD', changePct: 1.84, spark: [425.0, 427.5, 429.0, 431.2, 433.8, 436.1, 439.20] },
+      { name: 'Amazon', ticker: 'AMZN', market: 'USA', price: 229.43, currency: 'USD', changePct: 1.65, spark: [221.0, 222.4, 223.8, 225.0, 225.7, 227.3, 229.43] },
+      { name: 'Tesla', ticker: 'TSLA', market: 'USA', price: 376.03, currency: 'USD', changePct: -1.42, spark: [386.0, 384.5, 382.0, 383.1, 381.4, 379.2, 376.03] },
+      { name: 'Alphabet', ticker: 'GOOGL', market: 'USA', price: 194.92, currency: 'USD', changePct: 2.15, spark: [186.5, 188.0, 189.2, 190.4, 190.8, 192.6, 194.92] },
+    ];
+
+    let state = loadState();
+    let currentTab = 'overview';
+    let currentMarketView = 'table';
+    let currentMarketFilter = 'ALL';
+    let tvWidgetLoaded = false;
+    let autoRefreshInterval = null;
+    let overviewChart = null;
+    let portfolioChart = null;
+
+    // =========================================================
+    // LOCALSTORAGE I FORMATOWANIE
+    // =========================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          expenses: {
+            essential: parsed.expenses?.essential || def.expenses.essential,
+            lifestyle: parsed.expenses?.lifestyle || def.expenses.lifestyle,
+            savings: parsed.expenses?.savings || def.expenses.savings,
+          },
+          investments: {
+            ...def.investments,
+            ...(parsed.investments || {}),
+          },
+        };
+      } catch (err) {
+        console.error('Błąd odczytu localStorage:', err);
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Błąd zapisu localStorage:', err);
+      }
+    }
+
+    function formatPLN(val) {
+      return new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 0 }).format(Math.round(val)) + ' zł';
+    }
+
+    function formatStockPrice(price, currency) {
+      const formatted = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(price);
+      return currency === 'USD' ? `$${formatted}` : `${formatted} zł`;
+    }
+
+    function formatPct(val) {
+      return new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(val) + '%';
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2400);
+    }
+
+    // =========================================================
+    // NAWIGACJA 3 ZAKŁADEK
+    // =========================================================
+    function switchTab(tab) {
+      currentTab = tab;
+      ['overview', 'expenses', 'savings'].forEach((t) => {
+        const panel = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          panel.classList.remove('hidden');
+          btn.className = 'flex-1 lg:flex-none px-4 py-2 text-xs sm:text-sm font-bold rounded-full transition-all bg-capy text-white shadow-warm-sm';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'flex-1 lg:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-full transition-all text-taupe hover:text-espresso';
+        }
+      });
+
+      if (tab === 'overview') updateOverviewChart();
+      if (tab === 'savings') updatePortfolioChart();
+    }
+
+    // =========================================================
+    // OBLICZENIA I WSKAŹNIK SPOKOJU KAPIBARY
+    // =========================================================
+    function getTotals() {
+      const essentialTotal = state.expenses.essential.reduce((s, item) => s + (Number(item.amount) || 0), 0);
+      const lifestyleTotal = state.expenses.lifestyle.reduce((s, item) => s + (Number(item.amount) || 0), 0);
+      const totalExpenses = essentialTotal + lifestyleTotal;
+
+      // Suma miesięcznych oszczędności obejmuje pozycje zsynchronizowane + ewentualne własne pozycje z sekcji Oszczędzanie
+      const monthlySavings = state.expenses.savings.reduce((s, item) => s + (Number(item.amount) || 0), 0);
+
+      const income = Number(state.income) || 0;
+      const freeFunds = income - totalExpenses - monthlySavings;
+
+      return { income, essentialTotal, lifestyleTotal, totalExpenses, monthlySavings, freeFunds };
+    }
+
+    function updateZenIndicator() {
+      const { income, totalExpenses, monthlySavings, freeFunds } = getTotals();
+      const savPct = income > 0 ? (monthlySavings / income) * 100 : 0;
+
+      const pill = document.getElementById('zen-status-pill');
+      const msg = document.getElementById('zen-message');
+      const scoreLabel = document.getElementById('zen-score-label');
+      const scoreBar = document.getElementById('zen-score-bar');
+      const iconBox = document.getElementById('zen-badge-icon');
+
+      let score = 80;
+      if (freeFunds < 0) {
+        score = Math.max(15, 45 - Math.round((Math.abs(freeFunds) / Math.max(1, income)) * 100));
+        pill.textContent = 'Lekki niepokój';
+        pill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-terracotta-soft text-terracotta';
+        msg.textContent = `Wydatki i wpłaty przekraczają przychód o ${formatPLN(Math.abs(freeFunds))}. Kapibara sugeruje drobne cięcie w przyjemnościach.`;
+        scoreBar.className = 'h-full bg-terracotta rounded-full transition-all duration-500';
+        scoreLabel.className = 'tabular-nums text-terracotta font-bold';
+        iconBox.className = 'w-11 h-11 rounded-2xl bg-terracotta-soft text-terracotta flex items-center justify-center shrink-0';
+      } else if (savPct >= 20) {
+        score = Math.min(100, Math.round(82 + Math.min(18, (savPct - 20) * 1.2)));
+        pill.textContent = 'Pełny Zen';
+        pill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sage-soft text-sage';
+        msg.textContent = `Kapibara relaksuje się w onsenie z yuzu — odkładasz ${formatPct(savPct)} przychodu i masz dodatni bilans!`;
+        scoreBar.className = 'h-full bg-sage rounded-full transition-all duration-500';
+        scoreLabel.className = 'tabular-nums text-sage font-bold';
+        iconBox.className = 'w-11 h-11 rounded-2xl bg-sage-soft text-sage flex items-center justify-center shrink-0';
+      } else if (savPct >= 10) {
+        score = Math.round(62 + (savPct - 10) * 1.8);
+        pill.textContent = 'Spokojny nurt';
+        pill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-yuzu-soft text-yuzu-dark';
+        msg.textContent = `Dobry kierunek! Odkładasz ${formatPct(savPct)} przychodu — dorzuć jeszcze trochę do 20%, a kapibara osiągnie pełny zen.`;
+        scoreBar.className = 'h-full bg-yuzu rounded-full transition-all duration-500';
+        scoreLabel.className = 'tabular-nums text-yuzu-dark font-bold';
+        iconBox.className = 'w-11 h-11 rounded-2xl bg-yuzu-soft text-yuzu-dark flex items-center justify-center shrink-0';
+      } else {
+        score = Math.round(45 + savPct * 1.5);
+        pill.textContent = 'Czas na plan';
+        pill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-yuzu-soft text-yuzu-dark';
+        msg.textContent = `Odkładasz obecnie ${formatPct(savPct)} przychodu. Spróbuj przeznaczyć część wolnych środków (${formatPLN(freeFunds)}) na IKE lub ETF-y.`;
+        scoreBar.className = 'h-full bg-yuzu rounded-full transition-all duration-500';
+        scoreLabel.className = 'tabular-nums text-yuzu-dark font-bold';
+        iconBox.className = 'w-11 h-11 rounded-2xl bg-yuzu-soft text-yuzu-dark flex items-center justify-center shrink-0';
+      }
+
+      scoreLabel.textContent = `${score} / 100`;
+      scoreBar.style.width = `${score}%`;
+    }
+
+    // =========================================================
+    // ZAKŁADKA 2: WYDATKI (3 SEKCJE: NIEZBĘDNE, PRZYJEMNOŚCI, OSZCZĘDZANIE)
+    // =========================================================
+    function renderExpenses() {
+      const { income, essentialTotal, lifestyleTotal, monthlySavings } = getTotals();
+
+      document.getElementById('essential-total').textContent = formatPLN(essentialTotal);
+      document.getElementById('essential-pct').textContent = `${formatPct(income > 0 ? (essentialTotal / income) * 100 : 0)} przychodu`;
+
+      document.getElementById('lifestyle-total').textContent = formatPLN(lifestyleTotal);
+      document.getElementById('lifestyle-pct').textContent = `${formatPct(income > 0 ? (lifestyleTotal / income) * 100 : 0)} przychodu`;
+
+      document.getElementById('savings-exp-total').textContent = formatPLN(monthlySavings);
+      document.getElementById('savings-exp-pct').textContent = `${formatPct(income > 0 ? (monthlySavings / income) * 100 : 0)} przychodu`;
+
+      renderExpenseList('essential', 'essential-list');
+      renderExpenseList('lifestyle', 'lifestyle-list');
+      renderExpenseList('savings', 'savings-exp-list');
+    }
+
+    function renderExpenseList(group, containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+
+      state.expenses[group].forEach((item) => {
+        const isLinked = Boolean(item.linkedKey);
+        const row = document.createElement('div');
+        row.className = 'py-2.5 flex items-center justify-between gap-2';
+        row.innerHTML = `
+          <div class="flex items-center gap-1.5 min-w-0 flex-1">
+            <input
+              type="text"
+              value="${escapeHtml(item.name)}"
+              onchange="updateExpenseName('${group}', '${item.id}', this.value)"
+              class="w-full min-w-0 bg-transparent text-sm font-semibold text-espresso rounded-lg px-1.5 py-0.5 hover:bg-cream focus:bg-cream focus:outline-none focus:ring-2 focus:ring-capy/15 truncate"
+              title="Kliknij, aby edytować nazwę"
+            />
+            ${item.isNew ? '<span class="shrink-0 text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-yuzu-soft text-yuzu-dark border border-yuzu/35">Nowe</span>' : ''}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex items-center bg-cream border border-borderWarm rounded-xl px-2 py-1 focus-within:border-capy focus-within:ring-2 focus-within:ring-capy/15">
+              <input
+                type="number"
+                min="0"
+                step="10"
+                value="${item.amount}"
+                oninput="updateExpenseAmount('${group}', '${item.id}', this.value)"
+                class="w-16 sm:w-20 bg-transparent text-sm font-bold text-espresso tabular-nums text-right focus:outline-none"
+              />
+              <span class="text-xs font-semibold text-taupe ml-1">zł</span>
+            </div>
+            ${isLinked ? `
+              <span class="p-1.5 text-sage" title="Pozycja zsynchronizowana z zakładką Oszczędzanie i inwestycje">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+                </svg>
+              </span>
+            ` : `
+              <button
+                onclick="deleteExpenseItem('${group}', '${item.id}')"
+                class="p-1.5 text-taupe hover:text-terracotta hover:bg-terracotta-soft rounded-xl transition"
+                title="Usuń kategorię"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            `}
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function updateExpenseName(group, id, newName) {
+      const item = state.expenses[group].find((i) => i.id === id);
+      const trimmed = (newName || '').trim();
+      if (item && trimmed) {
+        item.name = trimmed;
+        saveState();
+      }
+    }
+
+    function updateExpenseAmount(group, id, val) {
+      const item = state.expenses[group].find((i) => i.id === id);
+      if (item) {
+        const numericVal = Math.max(0, Number(val) || 0);
+        item.amount = numericVal;
+
+        // Dwukierunkowa synchronizacja: Wydatki -> Oszczędzanie i inwestycje
+        if (group === 'savings' && item.linkedKey && state.investments[item.linkedKey]) {
+          state.investments[item.linkedKey].monthly = numericVal;
+        }
+
+        saveState();
+        const { income, essentialTotal, lifestyleTotal, monthlySavings } = getTotals();
+        document.getElementById('essential-total').textContent = formatPLN(essentialTotal);
+        document.getElementById('essential-pct').textContent = `${formatPct(income > 0 ? (essentialTotal / income) * 100 : 0)} przychodu`;
+        document.getElementById('lifestyle-total').textContent = formatPLN(lifestyleTotal);
+        document.getElementById('lifestyle-pct').textContent = `${formatPct(income > 0 ? (lifestyleTotal / income) * 100 : 0)} przychodu`;
+        document.getElementById('savings-exp-total').textContent = formatPLN(monthlySavings);
+        document.getElementById('savings-exp-pct').textContent = `${formatPct(income > 0 ? (monthlySavings / income) * 100 : 0)} przychodu`;
+
+        renderSavings();
+        renderOverview();
+      }
+    }
+
+    function addExpenseItem(event, group) {
+      event.preventDefault();
+      const nameInput = document.getElementById(`new-${group}-name`);
+      const amountInput = document.getElementById(`new-${group}-amount`);
+      const name = nameInput.value.trim();
+      const amount = Math.max(0, Number(amountInput.value) || 0);
+      if (!name) return;
+
+      state.expenses[group].push({
+        id: `${group[0]}_${Date.now()}`,
+        name,
+        amount,
+        linkedKey: null,
+        isNew: false,
+      });
+
+      nameInput.value = '';
+      amountInput.value = '';
+      saveState();
+      renderExpenses();
+      renderSavings();
+      renderOverview();
+      showToast(`Dodano: ${name}`);
+    }
+
+    function deleteExpenseItem(group, id) {
+      state.expenses[group] = state.expenses[group].filter((i) => i.id !== id);
+      saveState();
+      renderExpenses();
+      renderSavings();
+      renderOverview();
+      showToast('Usunięto pozycję');
+    }
+
+    // =========================================================
+    // ZAKŁADKA 1: PRZEGLĄD
+    // =========================================================
+    function renderOverview() {
+      const { income, essentialTotal, lifestyleTotal, totalExpenses, monthlySavings, freeFunds } = getTotals();
+      setInputVal('income-input', income);
+
+      const pct = (val) => (income > 0 ? (val / income) * 100 : 0);
+
+      document.getElementById('kpi-income').textContent = formatPLN(income);
+      document.getElementById('kpi-expenses').textContent = formatPLN(totalExpenses);
+      document.getElementById('kpi-expenses-pct').textContent = `${formatPct(pct(totalExpenses))} przychodu`;
+
+      document.getElementById('kpi-savings').textContent = formatPLN(monthlySavings);
+      document.getElementById('kpi-savings-pct').textContent = `${formatPct(pct(monthlySavings))} przychodu`;
+
+      const balanceEl = document.getElementById('kpi-balance');
+      const balanceNote = document.getElementById('kpi-balance-note');
+      balanceEl.textContent = formatPLN(freeFunds);
+      if (freeFunds < 0) {
+        balanceEl.className = 'text-2xl font-extrabold text-terracotta tabular-nums tracking-tight';
+        balanceNote.textContent = 'Przekroczono miesięczny budżet';
+        balanceNote.className = 'text-xs text-terracotta font-semibold mt-1';
+      } else {
+        balanceEl.className = 'text-2xl font-extrabold text-espresso tabular-nums tracking-tight';
+        balanceNote.textContent = 'Pozostało do rozdysponowania';
+        balanceNote.className = 'text-xs text-taupe mt-1';
+      }
+
+      // Paski 50/30/20
+      const essPct = pct(essentialTotal);
+      const lifePct = pct(lifestyleTotal);
+      const savPct = pct(monthlySavings);
+      const freePct = Math.max(0, pct(freeFunds));
+
+      document.getElementById('bar-essential-val').textContent = formatPLN(essentialTotal);
+      document.getElementById('bar-essential-pct').textContent = formatPct(essPct);
+      document.getElementById('bar-essential-fill').style.width = `${Math.min(100, essPct)}%`;
+
+      document.getElementById('bar-lifestyle-val').textContent = formatPLN(lifestyleTotal);
+      document.getElementById('bar-lifestyle-pct').textContent = formatPct(lifePct);
+      document.getElementById('bar-lifestyle-fill').style.width = `${Math.min(100, lifePct)}%`;
+
+      document.getElementById('bar-savings-val').textContent = formatPLN(monthlySavings);
+      document.getElementById('bar-savings-pct').textContent = formatPct(savPct);
+      document.getElementById('bar-savings-fill').style.width = `${Math.min(100, savPct)}%`;
+
+      document.getElementById('bar-free-val').textContent = formatPLN(freeFunds);
+      document.getElementById('bar-free-pct').textContent = formatPct(freePct);
+      document.getElementById('bar-free-fill').style.width = `${Math.min(100, freePct)}%`;
+
+      // Wskazówka od kapibary
+      const tipBox = document.getElementById('overview-tip');
+      const tipText = document.getElementById('overview-tip-text');
+      if (freeFunds < 0) {
+        tipBox.className = 'mt-6 p-4 rounded-2xl bg-terracotta-soft border border-terracotta/25 text-xs sm:text-sm text-espresso flex items-start gap-3';
+        tipText.textContent = `Twoje wydatki i miesięczne wpłaty przekraczają przychód o ${formatPLN(Math.abs(freeFunds))}. Sprawdź zakładkę Wydatki, aby odzyskać spokój budżetu.`;
+      } else if (savPct >= 20) {
+        tipBox.className = 'mt-6 p-4 rounded-2xl bg-sage-soft/85 border border-sage/25 text-xs sm:text-sm text-espresso flex items-start gap-3';
+        tipText.textContent = `Brawo! Odkładasz ${formatPct(savPct)} przychodu (powyżej celu 20%). Kapibara kiwa głową z uznaniem.`;
+      } else {
+        tipBox.className = 'mt-6 p-4 rounded-2xl bg-yuzu-soft/85 border border-yuzu/30 text-xs sm:text-sm text-espresso flex items-start gap-3';
+        tipText.textContent = `Masz ${formatPLN(freeFunds)} wolnych środków. Jeśli część z nich dopiszesz do IKE, IKZE lub ETF-ów, łatwo przekroczysz próg 20% oszczędności.`;
+      }
+
+      updateZenIndicator();
+      updateOverviewChart();
+      renderBudgetExplanation();
+    }
+
+    // =========================================================
+    // INTELIGENTNY AUTOMAT PODZIAŁU 50/30/20 + PRZYJAZNY OPIS
+    // =========================================================
+    function getEssentialWeight(name) {
+      const n = (name || '').toLowerCase();
+      if (n.includes('czynsz') || n.includes('mieszkan') || n.includes('wynaj') || n.includes('kredyt')) return 44;
+      if (n.includes('spożywc') || n.includes('jedzen') || n.includes('zakupy')) return 22;
+      if (n.includes('studia') || n.includes('edukac') || n.includes('uczelni')) return 12;
+      if (n.includes('media') || n.includes('internet') || n.includes('prąd') || n.includes('rachunk')) return 9;
+      if (n.includes('transport') || n.includes('paliw') || n.includes('bilet') || n.includes('auto')) return 8;
+      if (n.includes('zdrow') || n.includes('lek')) return 5;
+      return 7; // Własne dodatkowe kategorie niezbędne
+    }
+
+    function getLifestyleWeight(name) {
+      const n = (name || '').toLowerCase();
+      if (n.includes('restaurac') || n.includes('kaw') || n.includes('jedzenie na mieście')) return 30;
+      if (n.includes('prezent') || n.includes('blisk') || n.includes('znajom')) return 22;
+      if (n.includes('hobby') || n.includes('sport') || n.includes('siłowni')) return 20;
+      if (n.includes('rozrywk') || n.includes('kultur') || n.includes('kino') || n.includes('wyjści')) return 18;
+      if (n.includes('subskrypc') || n.includes('streaming')) return 10;
+      return 12; // Własne dodatkowe kategorie stylu życia
+    }
+
+    function getSavingsWeight(item, income) {
+      // Mądra alokacja ekonomiczna: najpierw szerokie ETF-y i parasol podatkowy IKE,
+      // przy wyższych zarobkach większy nacisk na ulgę PIT w IKZE, a na pojedyncze akcje bezpieczna część portfela.
+      const higherIncome = income >= 6500;
+      if (item.linkedKey === 'etf') return higherIncome ? 34 : 38;
+      if (item.linkedKey === 'ike') return higherIncome ? 30 : 32;
+      if (item.linkedKey === 'ikze') return higherIncome ? 24 : 18;
+      if (item.linkedKey === 'stocks') return higherIncome ? 12 : 12;
+      return 14; // Własne dodatkowe pozycje oszczędnościowe (np. obligacje)
+    }
+
+    function distributeAmounts(items, totalBudget, weightFn) {
+      if (!items.length) return;
+      const weights = items.map((item) => Math.max(1, weightFn(item)));
+      const weightSum = weights.reduce((acc, w) => acc + w, 0);
+
+      // Zaokrąglamy do pełnych 10 zł przy większych kwotach, żeby budżet wyglądał czysto i czytelnie
+      const step = totalBudget >= 500 ? 10 : 1;
+      let allocated = 0;
+      let maxIdx = 0;
+
+      items.forEach((item, idx) => {
+        if (weights[idx] > weights[maxIdx]) maxIdx = idx;
+        const raw = (totalBudget * weights[idx]) / weightSum;
+        const rounded = Math.round(raw / step) * step;
+        item.amount = rounded;
+        allocated += rounded;
+      });
+
+      // Wyrównanie drobnej różnicy zaokrągleń na największej pozycji, aby suma zgadzała się co do złotówki
+      const diff = totalBudget - allocated;
+      if (diff !== 0) {
+        items[maxIdx].amount = Math.max(0, items[maxIdx].amount + diff);
+      }
+    }
+
+    function autoSplitBudget503020() {
+      const income = Math.max(0, Number(state.income) || 0);
+      if (income <= 0) {
+        showToast('Wpisz najpierw swój miesięczny przychód netto 🍊');
+        document.getElementById('income-input')?.focus();
+        return;
+      }
+
+      const targetEssential = Math.round(income * 0.50);
+      const targetLifestyle = Math.round(income * 0.30);
+      const targetSavings = income - targetEssential - targetLifestyle; // Dokładnie pozostałe 20%
+
+      // 1. Niezbędne wydatki (50%)
+      distributeAmounts(state.expenses.essential, targetEssential, (item) => getEssentialWeight(item.name));
+
+      // 2. Przyjemności i styl życia (30%)
+      distributeAmounts(state.expenses.lifestyle, targetLifestyle, (item) => getLifestyleWeight(item.name));
+
+      // 3. Oszczędzanie i inwestycje (20%) + synchronizacja z zakładką Oszczędzanie i inwestycje
+      distributeAmounts(state.expenses.savings, targetSavings, (item) => getSavingsWeight(item, income));
+      state.expenses.savings.forEach((item) => {
+        if (item.linkedKey && state.investments[item.linkedKey]) {
+          state.investments[item.linkedKey].monthly = item.amount;
+        }
+      });
+
+      state.lastAutoSplitIncome = income;
+      saveState();
+      renderAll();
+
+      // Delikatne podświetlenie karty z wyjaśnieniem na dole
+      const expCard = document.getElementById('budget-explanation-card');
+      if (expCard) {
+        expCard.classList.remove('pulse-highlight');
+        void expCard.offsetWidth; // reset animacji
+        expCard.classList.add('pulse-highlight');
+      }
+
+      showToast(`Gotowe! Kapibara mądrze podzieliła Twoje ${formatPLN(income)} (50/30/20) 🍊`);
+    }
+
+    function renderBudgetExplanation() {
+      const income = Math.max(0, Number(state.income) || 0);
+      const p50 = Math.round(income * 0.50);
+      const p30 = Math.round(income * 0.30);
+      const p20 = income - p50 - p30;
+
+      const el50 = document.getElementById('exp-50-amount');
+      const el30 = document.getElementById('exp-30-amount');
+      const el20 = document.getElementById('exp-20-amount');
+      const badge = document.getElementById('explanation-status-badge');
+      const intro = document.getElementById('explanation-intro');
+      const details20 = document.getElementById('exp-20-details');
+
+      if (!el50 || !el30 || !el20) return;
+
+      el50.textContent = formatPLN(p50);
+      el30.textContent = formatPLN(p30);
+      el20.textContent = formatPLN(p20);
+
+      const isSyncedAuto = state.lastAutoSplitIncome !== null && state.lastAutoSplitIncome === income && income > 0;
+      if (isSyncedAuto) {
+        badge.textContent = `Plan ułożony dla Twoich ${formatPLN(income)} ✨`;
+        badge.className = 'self-start sm:self-center text-xs font-bold px-3.5 py-1.5 rounded-full bg-sage-soft text-sage-dark border border-sage/30 whitespace-nowrap';
+      } else {
+        badge.textContent = 'Podgląd metody 50/30/20';
+        badge.className = 'self-start sm:self-center text-xs font-bold px-3.5 py-1.5 rounded-full bg-capy-soft text-capy-dark border border-borderWarm whitespace-nowrap';
+      }
+
+      if (income > 0) {
+        intro.innerHTML = `Hej! Dla Twoich <strong>${formatPLN(income)}</strong> na rękę zasada <strong>50/30/20</strong> dzieli wypłatę na trzy proste pudełka: <strong>${formatPLN(p50)}</strong> na spokojną bazę, <strong>${formatPLN(p30)}</strong> na przyjemności i <strong>${formatPLN(p20)}</strong> na Twoją przyszłość. Dzięki temu nie musisz znać się na ekonomii ani siedzieć godzinami w Excelu — każda złotówka od startu zna swoje zadanie 😊`;
+
+        const ikeM = state.investments.ike.monthly || 0;
+        const ikzeM = state.investments.ikze.monthly || 0;
+        const etfM = state.investments.etf.monthly || 0;
+        const stocksM = state.investments.stocks.monthly || 0;
+
+        const incomeStrategyHint = income >= 6500
+          ? 'Przy Twoich zarobkach trochę mocniej podkręciliśmy <strong>IKZE</strong>, żebyś zgarnął wyższy zwrot podatku przy rozliczeniu PIT.'
+          : 'Przy tej kwocie największy nacisk poszedł na proste, szerokie <strong>ETF-y</strong> oraz <strong>IKE</strong>, żeby Twoje pieniądze rosły bez 19% podatku Belki i bez zbędnego ryzyka.';
+
+        details20.innerHTML = `${incomeStrategyHint} W skrócie: <strong>ETF-y (${formatPLN(etfM)})</strong> to bezpieczny koszyk setek firm naraz, <strong>IKE (${formatPLN(ikeM)})</strong> i <strong>IKZE (${formatPLN(ikzeM)})</strong> chronią Cię przed podatkami, a mniejsza część w <strong>akcjach (${formatPLN(stocksM)})</strong> pozwala spokojnie uczyć się giełdy.`;
+      } else {
+        intro.innerHTML = `Hej! Wpisz u góry ile dostajesz co miesiąc na rękę i kliknij <strong>Rozdziel 50/30/20</strong>, a od razu przeliczę to na konkretne kwoty i wytłumaczę Ci krok po kroku, czemu taki układ ma sens 😊`;
+      }
+    }
+
+    function updateOverviewChart() {
+      try {
+        if (typeof Chart === 'undefined') return;
+        const canvas = document.getElementById('overview-chart');
+        if (!canvas) return;
+
+        const { essentialTotal, lifestyleTotal, monthlySavings, freeFunds } = getTotals();
+        const dataValues = [
+          Math.max(0, essentialTotal),
+          Math.max(0, lifestyleTotal),
+          Math.max(0, monthlySavings),
+          Math.max(0, freeFunds),
+        ];
+        const hasAnyData = dataValues.some((v) => v > 0);
+
+        const chartData = {
+          labels: ['Niezbędne', 'Przyjemności', 'Oszczędności', 'Wolne środki'],
+          datasets: [
+            {
+              data: hasAnyData ? dataValues : [1],
+              backgroundColor: hasAnyData
+                ? ['#8C5E3C', '#E8983E', '#5B8A67', '#D8C5B2']
+                : ['#EADFD3'],
+              borderColor: '#FFFDF9',
+              borderWidth: 3,
+              hoverOffset: 6,
+            },
+          ],
+        };
+
+        if (overviewChart) {
+          overviewChart.data = chartData;
+          overviewChart.update();
+          return;
+        }
+
+        overviewChart = new Chart(canvas.getContext('2d'), {
+          type: 'doughnut',
+          data: chartData,
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  usePointStyle: true,
+                  pointStyle: 'circle',
+                  padding: 14,
+                  color: '#3D2B22',
+                  font: { family: '"Plus Jakarta Sans", sans-serif', size: 12, weight: '600' },
+                },
+              },
+              tooltip: {
+                backgroundColor: '#3D2B22',
+                titleColor: '#FAF6F0',
+                bodyColor: '#FAF6F0',
+                padding: 10,
+                cornerRadius: 12,
+                callbacks: {
+                  label: (ctx) => (hasAnyData ? ` ${ctx.label}: ${formatPLN(ctx.parsed)}` : ' Brak danych'),
+                },
+              },
+            },
+          },
+        });
+      } catch (err) {
+        console.error('Błąd rysowania wykresu przeglądu:', err);
+      }
+    }
+
+    // =========================================================
+    // ZAKŁADKA 3: OSZCZĘDZANIE I INWESTYCJE
+    // =========================================================
+    function setIkzeType(type) {
+      state.investments.ikze.type = type === 'jdg' ? 'jdg' : 'etat';
+      saveState();
+      renderSavings();
+    }
+
+    function setPitRate(rate) {
+      state.investments.ikze.pitRate = [12, 19, 32].includes(rate) ? rate : 12;
+      saveState();
+      renderSavings();
+    }
+
+    function renderSavings() {
+      const inv = state.investments;
+
+      // Pola formularzy portfela
+      setInputVal('inv-ike-ytd', inv.ike.ytd2026);
+      setInputVal('inv-ike-monthly', inv.ike.monthly);
+      setInputVal('inv-ikze-ytd', inv.ikze.ytd2026);
+      setInputVal('inv-ikze-monthly', inv.ikze.monthly);
+      setInputVal('inv-stocks-capital', inv.stocks.capital);
+      setInputVal('inv-stocks-monthly', inv.stocks.monthly);
+      setInputVal('inv-etf-capital', inv.etf.capital);
+      setInputVal('inv-etf-monthly', inv.etf.monthly);
+
+      // IKE limit 2026
+      const ikeYtd = Math.max(0, Number(inv.ike.ytd2026) || 0);
+      const ikeMonthly = Math.max(0, Number(inv.ike.monthly) || 0);
+      const ikePct = Math.min(100, (ikeYtd / IKE_LIMIT_2026) * 100);
+      const ikeLeft = Math.max(0, IKE_LIMIT_2026 - ikeYtd);
+
+      document.getElementById('ike-limit-pct').textContent = `Wykorzystano: ${formatPct(ikePct)}`;
+      document.getElementById('ike-limit-left').textContent =
+        ikeYtd > IKE_LIMIT_2026 ? 'Limit przekroczony!' : `Pozostało: ${formatPLN(ikeLeft)}`;
+      document.getElementById('ike-limit-bar').style.width = `${ikePct}%`;
+      document.getElementById('ike-annual-forecast').textContent = `Prognoza roczna z wpłat miesięcznych: ${formatPLN(ikeMonthly * 12)}`;
+
+      // IKZE limit 2026 + przyciski Etat/JDG oraz PIT
+      const ikzeType = inv.ikze.type === 'jdg' ? 'jdg' : 'etat';
+      const ikzeLimit = IKZE_LIMITS_2026[ikzeType];
+      const ikzeYtd = Math.max(0, Number(inv.ikze.ytd2026) || 0);
+      const ikzePct = Math.min(100, (ikzeYtd / ikzeLimit) * 100);
+      const pitRate = Number(inv.ikze.pitRate) || 12;
+      const eligibleIkze = Math.min(ikzeYtd, ikzeLimit);
+      const pitRefund = eligibleIkze * (pitRate / 100);
+
+      document.getElementById('ikze-limit-pct').textContent = `Wykorzystano: ${formatPct(ikzePct)}`;
+      document.getElementById('ikze-limit-max-label').textContent = `Limit: ${formatPLN(ikzeLimit)}`;
+      document.getElementById('ikze-limit-bar').style.width = `${ikzePct}%`;
+      document.getElementById('ikze-pit-refund').textContent = formatPLN(pitRefund);
+
+      // Style przycisków Etat / JDG
+      ['etat', 'jdg'].forEach((t) => {
+        const btn = document.getElementById(`btn-ikze-${t}`);
+        if (!btn) return;
+        btn.className =
+          t === ikzeType
+            ? 'px-2.5 py-1 rounded-lg transition bg-capy text-white shadow-warm-sm'
+            : 'px-2.5 py-1 rounded-lg transition text-taupe hover:text-espresso';
+      });
+
+      // Style przycisków PIT 12% / 32% / 19%
+      [12, 32, 19].forEach((r) => {
+        const btn = document.getElementById(`btn-pit-${r}`);
+        if (!btn) return;
+        btn.className =
+          r === pitRate
+            ? 'px-2 py-0.5 rounded-md transition bg-sage text-white'
+            : 'px-2 py-0.5 rounded-md transition text-taupe hover:text-espresso';
+      });
+
+      // Podsumowanie całego portfela
+      const stocksCap = Math.max(0, Number(inv.stocks.capital) || 0);
+      const etfCap = Math.max(0, Number(inv.etf.capital) || 0);
+      const totalCapital = ikeYtd + ikzeYtd + stocksCap + etfCap;
+      const { monthlySavings } = getTotals();
+
+      document.getElementById('portfolio-total-capital').textContent = formatPLN(totalCapital);
+      document.getElementById('portfolio-total-monthly').textContent = formatPLN(monthlySavings);
+      document.getElementById('portfolio-annual-projection').textContent = `Rocznie: ${formatPLN(monthlySavings * 12)} nowych wpłat`;
+
+      const share = (val) => (totalCapital > 0 ? formatPct((val / totalCapital) * 100) : '0,0%');
+      document.getElementById('share-ike').textContent = share(ikeYtd);
+      document.getElementById('share-ikze').textContent = share(ikzeYtd);
+      document.getElementById('share-stocks').textContent = share(stocksCap);
+      document.getElementById('share-etf').textContent = share(etfCap);
+
+      updatePortfolioChart();
+    }
+
+    function updatePortfolioChart() {
+      try {
+        if (typeof Chart === 'undefined') return;
+        const canvas = document.getElementById('portfolio-chart');
+        if (!canvas) return;
+
+        const inv = state.investments;
+        const vals = [
+          Math.max(0, Number(inv.ike.ytd2026) || 0),
+          Math.max(0, Number(inv.ikze.ytd2026) || 0),
+          Math.max(0, Number(inv.stocks.capital) || 0),
+          Math.max(0, Number(inv.etf.capital) || 0),
+        ];
+        const hasAny = vals.some((v) => v > 0);
+
+        const chartData = {
+          labels: ['IKE', 'IKZE', 'Akcje', 'ETF-y'],
+          datasets: [
+            {
+              data: hasAny ? vals : [1],
+              backgroundColor: hasAny
+                ? ['#5B8A67', '#8C5E3C', '#E8983E', '#3D2B22']
+                : ['#EADFD3'],
+              borderColor: '#FFFDF9',
+              borderWidth: 3,
+              hoverOffset: 6,
+            },
+          ],
+        };
+
+        if (portfolioChart) {
+          portfolioChart.data = chartData;
+          portfolioChart.update();
+          return;
+        }
+
+        portfolioChart = new Chart(canvas.getContext('2d'), {
+          type: 'doughnut',
+          data: chartData,
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  usePointStyle: true,
+                  pointStyle: 'circle',
+                  padding: 12,
+                  color: '#3D2B22',
+                  font: { family: '"Plus Jakarta Sans", sans-serif', size: 12, weight: '600' },
+                },
+              },
+              tooltip: {
+                backgroundColor: '#3D2B22',
+                titleColor: '#FAF6F0',
+                bodyColor: '#FAF6F0',
+                padding: 10,
+                cornerRadius: 12,
+                callbacks: {
+                  label: (ctx) => (hasAny ? ` ${ctx.label}: ${formatPLN(ctx.parsed)}` : ' Brak kapitału'),
+                },
+              },
+            },
+          },
+        });
+      } catch (err) {
+        console.error('Błąd rysowania wykresu portfela:', err);
+      }
+    }
+
+    // =========================================================
+    // SEKCJA GIEŁDOWA: TABELA GPW/USA + WIDŻET TRADINGVIEW
+    // =========================================================
+    function switchMarketView(view) {
+      currentMarketView = view;
+      const tablePanel = document.getElementById('market-view-table');
+      const tvPanel = document.getElementById('market-view-tv');
+      const btnTable = document.getElementById('btn-market-table');
+      const btnTv = document.getElementById('btn-market-tv');
+
+      if (view === 'table') {
+        tablePanel.classList.remove('hidden');
+        tvPanel.classList.add('hidden');
+        btnTable.className = 'px-4 py-2 text-xs font-bold rounded-full transition-all bg-capy text-white shadow-warm-sm';
+        btnTv.className = 'px-4 py-2 text-xs font-bold rounded-full transition-all text-taupe hover:text-espresso';
+      } else {
+        tablePanel.classList.add('hidden');
+        tvPanel.classList.remove('hidden');
+        btnTv.className = 'px-4 py-2 text-xs font-bold rounded-full transition-all bg-capy text-white shadow-warm-sm';
+        btnTable.className = 'px-4 py-2 text-xs font-bold rounded-full transition-all text-taupe hover:text-espresso';
+        if (!tvWidgetLoaded) {
+          loadTradingViewWidget();
+        }
+      }
+    }
+
+    function loadTradingViewWidget() {
+      try {
+        const container = document.getElementById('tradingview-container');
+        if (!container) return;
+        container.innerHTML = '';
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'tradingview-widget-container w-full h-full';
+
+        const widgetDiv = document.createElement('div');
+        widgetDiv.className = 'tradingview-widget-container__widget w-full h-full';
+        wrapper.appendChild(widgetDiv);
+
+        const script = document.createElement('script');
+        script.type = 'text/javascript';
+        script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js';
+        script.async = true;
+        script.textContent = JSON.stringify({
+          colorTheme: 'light',
+          dateRange: '1D',
+          showChart: true,
+          locale: 'pl',
+          width: '100%',
+          height: '100%',
+          largeChartUrl: '',
+          isTransparent: false,
+          showSymbolLogo: true,
+          showFloatingTooltip: true,
+          plotLineColorGrowing: 'rgba(91, 138, 103, 1)',
+          plotLineColorFalling: 'rgba(201, 98, 75, 1)',
+          tabs: [
+            {
+              title: 'Polska (GPW)',
+              symbols: [
+                { s: 'GPW:PKN', d: 'Orlen' },
+                { s: 'GPW:PKO', d: 'PKO BP' },
+                { s: 'GPW:CDR', d: 'CD Projekt' },
+                { s: 'GPW:DNP', d: 'Dino Polska' },
+                { s: 'GPW:ALE', d: 'Allegro' },
+                { s: 'GPW:KGH', d: 'KGHM' },
+              ],
+            },
+            {
+              title: 'USA (Big Tech)',
+              symbols: [
+                { s: 'NASDAQ:NVDA', d: 'NVIDIA' },
+                { s: 'NASDAQ:AAPL', d: 'Apple' },
+                { s: 'NASDAQ:MSFT', d: 'Microsoft' },
+                { s: 'NASDAQ:AMZN', d: 'Amazon' },
+                { s: 'NASDAQ:TSLA', d: 'Tesla' },
+                { s: 'NASDAQ:GOOGL', d: 'Alphabet' },
+              ],
+            },
+          ],
+        });
+
+        wrapper.appendChild(script);
+        container.appendChild(wrapper);
+        tvWidgetLoaded = true;
+      } catch (err) {
+        console.error('Błąd ładowania TradingView:', err);
+      }
+    }
+
+    function setMarketFilter(filter) {
+      currentMarketFilter = filter;
+      ['ALL', 'GPW', 'USA'].forEach((f) => {
+        const btn = document.getElementById(`filter-${f}`);
+        if (!btn) return;
+        btn.className =
+          f === filter
+            ? 'px-3 py-1.5 text-xs font-bold rounded-lg transition bg-capy text-white shadow-warm-sm'
+            : 'px-3 py-1.5 text-xs font-bold rounded-lg transition text-taupe hover:text-espresso';
+      });
+      renderStocksTable();
+    }
+
+    function buildSparklineSVG(points, isUp) {
+      if (!points || points.length < 2) return '';
+      const min = Math.min(...points);
+      const max = Math.max(...points);
+      const span = max - min || 1;
+      const w = 84;
+      const h = 26;
+      const pad = 3;
+
+      const coords = points
+        .map((v, i) => {
+          const x = pad + (i / (points.length - 1)) * (w - pad * 2);
+          const y = h - pad - ((v - min) / span) * (h - pad * 2);
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        })
+        .join(' ');
+
+      const stroke = isUp ? '#5B8A67' : '#C9624B';
+      return `<svg viewBox="0 0 ${w} ${h}" class="w-20 h-6 ml-auto" fill="none"><polyline points="${coords}" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+
+    function renderStocksTable() {
+      const tbody = document.getElementById('stocks-tbody');
+      if (!tbody) return;
+      const query = (document.getElementById('stock-search')?.value || '').trim().toLowerCase();
+
+      const filtered = stocksData.filter((s) => {
+        const matchesMarket = currentMarketFilter === 'ALL' || s.market === currentMarketFilter;
+        const matchesQuery =
+          !query || s.name.toLowerCase().includes(query) || s.ticker.toLowerCase().includes(query);
+        return matchesMarket && matchesQuery;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 px-4 text-center text-xs text-taupe">Nie znaleziono spółek pasujących do filtra.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((s) => {
+          const isUp = s.changePct >= 0;
+          const badgeCls = isUp
+            ? 'bg-sage-soft text-sage-dark border-sage/25'
+            : 'bg-terracotta-soft text-terracotta-dark border-terracotta/25';
+          const marketCls =
+            s.market === 'GPW'
+              ? 'bg-yuzu-soft text-yuzu-dark border-yuzu/30'
+              : 'bg-capy-soft text-capy-dark border-borderWarm';
+          const sign = isUp ? '+' : '';
+
+          return `
+            <tr class="hover:bg-cream/70 transition-colors">
+              <td class="py-3 px-4">
+                <div class="font-bold text-espresso">${escapeHtml(s.name)}</div>
+                <div class="text-[11px] font-semibold text-taupe">${escapeHtml(s.ticker)}</div>
+              </td>
+              <td class="py-3 px-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${marketCls}">
+                  ${escapeHtml(s.market)}
+                </span>
+              </td>
+              <td class="py-3 px-4 text-right font-bold text-espresso">
+                ${formatStockPrice(s.price, s.currency)}
+              </td>
+              <td class="py-3 px-4 text-right">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${badgeCls}">
+                  ${isUp ? '▲' : '▼'} ${sign}${formatPct(s.changePct)}
+                </span>
+              </td>
+              <td class="py-3 px-4 text-right">
+                ${buildSparklineSVG(s.spark, isUp)}
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function simulateMarketTick(showNotice = false) {
+      stocksData = stocksData.map((s) => {
+        const deltaPct = (Math.random() - 0.48) * 0.85;
+        const newPrice = Math.max(0.5, Number((s.price * (1 + deltaPct / 100)).toFixed(2)));
+        const newChange = Number((s.changePct + deltaPct).toFixed(2));
+        const newSpark = [...s.spark.slice(1), newPrice];
+        return { ...s, price: newPrice, changePct: newChange, spark: newSpark };
+      });
+      renderStocksTable();
+      if (showNotice) showToast('Zaktualizowano poglądowe kursy spółek');
+    }
+
+    function toggleAutoRefresh(enabled) {
+      if (autoRefreshInterval) {
+        clearInterval(autoRefreshInterval);
+        autoRefreshInterval = null;
+      }
+      if (enabled) {
+        autoRefreshInterval = setInterval(() => simulateMarketTick(false), 4000);
+        showToast('Włączono auto-ruch kursów (co 4 s)');
+      } else {
+        showToast('Wyłączono auto-ruch kursów');
+      }
+    }
+
+    // =========================================================
+    // MODAL RESETU DANYCH I POMOCNIKI
+    // =========================================================
+    function openResetModal() {
+      const modal = document.getElementById('reset-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('reset-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetData() {
+      state = getDefaultState();
+      saveState();
+      renderAll();
+      closeResetModal();
+      showToast('Przywrócono domyślne dane przykładowe 🍊');
+    }
+
+    function setInputVal(id, val) {
+      const el = document.getElementById(id);
+      if (!el || document.activeElement === el) return;
+      el.value = val;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function syncLinkedSavingsFromInvestment(key, monthlyVal) {
+      const item = state.expenses.savings.find((i) => i.linkedKey === key);
+      if (item) {
+        item.amount = monthlyVal;
+      }
+    }
+
+    function renderAll() {
+      renderOverview();
+      renderExpenses();
+      renderSavings();
+      renderStocksTable();
+    }
+
+    function bindInputListeners() {
+      // Przychód netto
+      const incomeEl = document.getElementById('income-input');
+      if (incomeEl) {
+        incomeEl.addEventListener('input', (e) => {
+          state.income = Math.max(0, Number(e.target.value) || 0);
+          saveState();
+          renderOverview();
+          renderExpenses();
+        });
+      }
+
+      // Dwukierunkowe pola portfela (Zakładka 3 <-> Zakładka 2)
+      const bindInv = (id, handler) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', (e) => {
+          const val = Math.max(0, Number(e.target.value) || 0);
+          handler(val);
+          saveState();
+          renderSavings();
+          renderExpenses();
+          renderOverview();
+        });
+      };
+
+      bindInv('inv-ike-ytd', (v) => { state.investments.ike.ytd2026 = v; });
+      bindInv('inv-ike-monthly', (v) => {
+        state.investments.ike.monthly = v;
+        syncLinkedSavingsFromInvestment('ike', v);
+      });
+
+      bindInv('inv-ikze-ytd', (v) => { state.investments.ikze.ytd2026 = v; });
+      bindInv('inv-ikze-monthly', (v) => {
+        state.investments.ikze.monthly = v;
+        syncLinkedSavingsFromInvestment('ikze', v);
+      });
+
+      bindInv('inv-stocks-capital', (v) => { state.investments.stocks.capital = v; });
+      bindInv('inv-stocks-monthly', (v) => {
+        state.investments.stocks.monthly = v;
+        syncLinkedSavingsFromInvestment('stocks', v);
+      });
+
+      bindInv('inv-etf-capital', (v) => { state.investments.etf.capital = v; });
+      bindInv('inv-etf-monthly', (v) => {
+        state.investments.etf.monthly = v;
+        syncLinkedSavingsFromInvestment('etf', v);
+      });
+
+      // Zamykanie modalu kliknięciem w tło lub klawiszem Escape
+      const resetModal = document.getElementById('reset-modal');
+      if (resetModal) {
+        resetModal.addEventListener('click', (e) => {
+          if (e.target === resetModal) closeResetModal();
+        });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeResetModal();
+      });
+    }
+
+    function initApp() {
+      bindInputListeners();
+      renderAll();
+      switchTab('overview');
+      setMarketFilter('ALL');
+      switchMarketView('table');
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
